@@ -13,7 +13,7 @@ import java.util.stream.*;
 public class Main {
     static class User implements Serializable {
         private static final long serialVersionUID = 4876516633630164443L; // pinned so older consultation.db files still load
-        int id; String name, email, hash, role, dept, studentId;
+        int id; String name, email, hash, role, dept, studentId, department, username, photo; // dept = program for students
     }
     static class Slot implements Serializable { int id, teacher; String date, start, end; }
     static class Appt implements Serializable { int id, slot, student; String topic, status; }
@@ -79,14 +79,14 @@ public class Main {
     static void save() {
         try (var o = new ObjectOutputStream(Files.newOutputStream(FILE))) { o.writeObject(db); } catch (IOException e) { e.printStackTrace(); }
     }
-    static Map<String, Object> userRow(User u) { return m("id", u.id, "name", u.name, "email", u.email, "role", u.role, "dept", u.dept, "studentId", u.studentId == null ? "" : u.studentId); }
+    static Map<String, Object> userRow(User u) { return m("id", u.id, "name", u.name, "email", u.email, "role", u.role, "dept", u.dept, "studentId", u.studentId == null ? "" : u.studentId, "department", u.department == null ? "" : u.department, "username", u.username == null ? "" : u.username, "photo", u.photo == null ? "" : u.photo); }
     static Map<String, Object> slotRow(Slot s) {
         return m("id", s.id, "date", s.date, "start", s.start, "end", s.end, "taken", taker(s) != null, "past", past(s));
     }
     static Map<String, Object> apptRow(Appt a) {
         Slot s = sid(a.slot);
         return m("id", a.id, "status", a.status, "topic", a.topic, "date", s.date, "start", s.start, "end", s.end,
-                "student", uid(a.student).name, "studentDept", uid(a.student).dept, "studentId", uid(a.student).studentId == null ? "" : uid(a.student).studentId, "teacher", uid(s.teacher).name);
+                "student", uid(a.student).name, "studentDept", uid(a.student).dept, "studentDepartment", uid(a.student).department == null ? "" : uid(a.student).department, "studentId", uid(a.student).studentId == null ? "" : uid(a.student).studentId, "teacher", uid(s.teacher).name);
     }
     static Map<String, Object> daysOf(int t) {
         var r = new TreeMap<String, Object>();
@@ -107,18 +107,13 @@ public class Main {
         if (role.equals("student")) {
             String sid = f.getOrDefault("studentId", "").trim();
             if (!sid.matches("02000\\d{6}")) throw new Err("Student ID must be 11 digits and start with 02000 (example: 02000123456).");
-            String official = db.roster.get(sid);
-            if (official == null) throw new Err("That student ID is not in the school records. Check the number or ask the registrar.");
-            if (!official.isEmpty() && !sameName(official, name)) throw new Err("The name does not match the school record for that student ID.");
             if (db.users.stream().anyMatch(x -> sid.equals(x.studentId))) throw new Err("That student ID already has an account.");
             u.studentId = sid; u.dept = dept.isEmpty() ? "ICT" : dept;
         } else u.dept = dept.isEmpty() ? "Faculty" : dept; // teachers pick their department
-        // Teachers are stored as "pending_teacher" until an admin approves them (see approveteacher).
-        if (role.equals("teacher")) u.role = "pending_teacher";
+        // New accounts stay "pending_..." until an admin verifies and approves them (see approveaccount).
+        u.role = "pending_" + role;
         db.users.add(u); save();
-        if (u.role.equals("pending_teacher"))
-            return m("pending", true, "message", "Account created. An admin must approve your teacher account before you can log in.");
-        return login(m2(email, pw));
+        return m("pending", true, "message", "Account created. An admin must approve your account before you can log in.");
     }
     static Set<String> words(String s) {
         return Arrays.stream(s.toLowerCase().replaceAll("[^\\p{L} ]", " ").trim().split("\\s+")).filter(w -> !w.isEmpty()).collect(Collectors.toSet());
@@ -129,20 +124,42 @@ public class Main {
         var small = x.size() <= y.size() ? x : y; var big = small == x ? y : x;
         return small.size() >= 2 && big.containsAll(small);
     }
-    static Map<String, String> m2(String e, String p) { return Map.of("email", e, "password", p); }
     static Object login(Map<String, String> f) {
         String email = f.getOrDefault("email", "").trim().toLowerCase(), h = hash(f.getOrDefault("password", ""));
         User u = db.users.stream().filter(x -> x.email.equals(email) && x.hash.equals(h)).findFirst()
                 .orElseThrow(() -> new Err("Email or password is incorrect."));
-        if (u.role.equals("pending_teacher")) throw new Err("Your teacher account is waiting for admin approval.");
+        if (pending(u)) throw new Err("Your account is waiting for admin approval.");
         String t = UUID.randomUUID().toString(); sessions.put(t, u);
         return m("token", t, "user", userRow(u));
+    }
+    static boolean pending(User u) { return u.role.startsWith("pending_"); }
+    /** What the school records say about a pending account. A guide for the admin, not a block. */
+    static String record(User u) {
+        if (u.studentId == null) return "";
+        String official = db.roster.get(u.studentId);
+        if (official == null) return "NOT_FOUND";
+        return official.isEmpty() || sameName(official, u.name) ? "MATCH" : "NAME_MISMATCH";
     }
     static void need(User u, String role) { if (!u.role.equals(role)) throw new Err("Only " + role + "s can do this."); }
 
     static Object authed(String r, Map<String, String> f, User u) {
         switch (r) {
             case "me": return userRow(u);
+            case "setprofile": {
+                String name = f.getOrDefault("username", "").trim(), photo = f.getOrDefault("photo", "");
+                if (!name.isEmpty() && !name.matches("[\\p{L}\\p{N}._ ]{3,20}")) throw new Err("Username must be 3 to 20 letters, numbers, spaces, dots or underscores.");
+                if (!photo.isEmpty() && (photo.length() > 100_000 || !photo.matches("data:image/jpeg;base64,[A-Za-z0-9+/=]+"))) throw new Err("That picture could not be used.");
+                if (!name.isEmpty() && db.users.stream().anyMatch(x -> x != u && name.equalsIgnoreCase(x.username))) throw new Err("That username is taken.");
+                String dept = f.getOrDefault("dept", "").trim(); // only teachers may change their department here
+                if (u.role.equals("teacher") && !dept.isEmpty() && dept.length() <= 100) u.dept = dept;
+                u.username = name; u.photo = photo; save(); return userRow(u);
+            }
+            case "setdepartment": {
+                need(u, "student");
+                String d = f.getOrDefault("department", "").trim();
+                if (d.isEmpty() || d.length() > 100) throw new Err("Choose your department.");
+                u.department = d; save(); return userRow(u);
+            }
             case "teachers": {
                 List<Object> out = new ArrayList<>();
                 for (User t : db.users) if (t.role.equals("teacher")) {
@@ -247,7 +264,7 @@ public class Main {
                 if (!u.role.equals("admin")) throw new Err("Admins only.");
                 return m("students", db.users.stream().filter(x -> x.role.equals("student")).count(),
                         "teachers", db.users.stream().filter(x -> x.role.equals("teacher")).count(),
-                        "pendingTeachers", db.users.stream().filter(x -> x.role.equals("pending_teacher")).count(),
+                        "pendingAccounts", db.users.stream().filter(Main::pending).count(),
                         "pending", db.appts.stream().filter(a -> a.status.equals("PENDING")).count(),
                         "approved", db.appts.stream().filter(a -> a.status.equals("APPROVED")).count());
             }
@@ -273,31 +290,104 @@ public class Main {
                 if (db.users.stream().anyMatch(x -> sid.equals(x.studentId))) throw new Err("That student already has an account.");
                 db.roster.remove(sid); save(); return m("ok", true);
             }
-            case "pendingteachers": {
+            case "pendingaccounts": {
                 need(u, "admin");
-                return db.users.stream().filter(x -> x.role.equals("pending_teacher")).map(Main::userRow).collect(Collectors.toList());
+                return db.users.stream().filter(Main::pending).map(x -> { var row = userRow(x); row.put("record", record(x)); return row; }).collect(Collectors.toList());
             }
-            case "approveteacher": {
+            case "approveaccount": {
                 need(u, "admin");
-                User t = pendingTeacher(f);
-                t.role = "teacher";
-                note(t.id, "Your teacher account was approved. Welcome!");
+                User t = pendingUser(f);
+                t.role = t.role.substring("pending_".length());
+                note(t.id, "Your account was approved. Welcome!");
                 save(); return m("ok", true);
             }
-            case "rejectteacher": {
+            case "rejectaccount": {
                 need(u, "admin");
-                User t = pendingTeacher(f);
-                db.users.remove(t);
+                db.users.remove(pendingUser(f)); // also frees the email and student ID
                 save(); return m("ok", true);
             }
             default: throw new Err("Unknown request.");
         }
     }
-    static User pendingTeacher(Map<String, String> f) {
-        int id;
-        try { id = Integer.parseInt(f.getOrDefault("id", "")); } catch (NumberFormatException e) { throw new Err("Request not found."); }
-        return db.users.stream().filter(x -> x.id == id && x.role.equals("pending_teacher")).findFirst()
-                .orElseThrow(() -> new Err("That teacher request no longer exists."));
+    static User pendingUser(Map<String, String> f) {
+        int id = num(f, "id");
+        return db.users.stream().filter(x -> x.id == id && pending(x)).findFirst()
+                .orElseThrow(() -> new Err("That account request no longer exists."));
+    }
+
+    // ---------- forgot password ----------
+    static class Otp { String code; long sent, expires, windowStart; int tries, count; }
+    static final Map<String, Otp> otps = new HashMap<>(); // kept in memory only
+    static String mailUser = "", mailPass = "";
+
+    /** Reads mail.properties (gmail=..., apppassword=...) or the GMAIL_USER / GMAIL_APP_PASSWORD variables. */
+    static void loadMail() {
+        var p = new Properties();
+        Path file = Path.of("mail.properties");
+        if (Files.exists(file)) try (var in = Files.newBufferedReader(file)) { p.load(in); } catch (IOException e) { e.printStackTrace(); }
+        mailUser = p.getProperty("gmail", System.getenv().getOrDefault("GMAIL_USER", "")).trim();
+        mailPass = p.getProperty("apppassword", System.getenv().getOrDefault("GMAIL_APP_PASSWORD", "")).replace(" ", "");
+    }
+    static Object forgot(Map<String, String> f) {
+        String email = f.getOrDefault("email", "").trim().toLowerCase();
+        if (!email.matches("[^\\s<>]+@[^\\s<>]+\\.[^\\s<>]+")) throw new Err("Enter a valid email.");
+        if (mailUser.isEmpty() || mailPass.isEmpty()) throw new Err("Email sending is not set up yet. Please contact the admin.");
+        long now = System.currentTimeMillis();
+        Otp o = otps.computeIfAbsent(email, k -> new Otp());
+        if (now - o.sent < 60_000) throw new Err("Please wait a minute before asking for another code.");
+        if (now - o.windowStart > 3_600_000) { o.windowStart = now; o.count = 0; }
+        if (o.count >= 5) throw new Err("Too many codes requested. Try again in an hour.");
+        o.sent = now; o.count++;
+        if (db.users.stream().anyMatch(u -> u.email.equals(email))) {
+            String code = String.format("%06d", new java.security.SecureRandom().nextInt(1_000_000));
+            o.code = code; o.expires = now + 600_000; o.tries = 0;
+            new Thread(() -> { // do not hold up other users while Gmail answers
+                try { sendMail(email, "Your password reset code", "Your code is " + code + "\r\n\r\nIt expires in 10 minutes. If you did not ask for it, ignore this email."); }
+                catch (Exception e) { System.out.println("Could not send email: " + e.getMessage()); }
+            }).start();
+        }
+        // Same answer either way, so nobody can find out which emails are registered.
+        return m("message", "If that email has an account, a 6-digit code was sent to it.");
+    }
+    static Object reset(Map<String, String> f) {
+        String email = f.getOrDefault("email", "").trim().toLowerCase(), pw = f.getOrDefault("password", "");
+        if (pw.length() < 6) throw new Err("Password must have at least 6 characters.");
+        Otp o = otps.get(email);
+        if (o == null || o.code == null || System.currentTimeMillis() > o.expires || o.tries >= 5)
+            throw new Err("That code is wrong or expired. Request a new one.");
+        if (!o.code.equals(f.getOrDefault("code", "").trim())) { o.tries++; throw new Err("That code is wrong or expired. Request a new one."); }
+        User u = db.users.stream().filter(x -> x.email.equals(email)).findFirst().orElseThrow(() -> new Err("Account not found."));
+        u.hash = hash(pw); o.code = null;
+        sessions.values().removeIf(x -> x == u); // sign out other devices
+        save();
+        return m("message", "Password changed. You can now log in.");
+    }
+    /** Sends a plain text email through Gmail over SSL. No extra libraries needed. */
+    static void sendMail(String to, String subject, String body) throws IOException {
+        try (var s = (javax.net.ssl.SSLSocket) javax.net.ssl.SSLSocketFactory.getDefault().createSocket("smtp.gmail.com", 465)) {
+            var params = s.getSSLParameters(); params.setEndpointIdentificationAlgorithm("HTTPS"); s.setSSLParameters(params);
+            s.setSoTimeout(15_000);
+            var in = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+            var out = s.getOutputStream();
+            Base64.Encoder b64 = Base64.getEncoder();
+            smtp(in, out, null, "220");
+            smtp(in, out, "EHLO localhost", "250");
+            smtp(in, out, "AUTH LOGIN", "334");
+            smtp(in, out, b64.encodeToString(mailUser.getBytes(StandardCharsets.UTF_8)), "334");
+            smtp(in, out, b64.encodeToString(mailPass.getBytes(StandardCharsets.UTF_8)), "235");
+            smtp(in, out, "MAIL FROM:<" + mailUser + ">", "250");
+            smtp(in, out, "RCPT TO:<" + to + ">", "250");
+            smtp(in, out, "DATA", "354");
+            smtp(in, out, "From: STI Consultation System <" + mailUser + ">\r\nTo: <" + to + ">\r\nSubject: " + subject
+                    + "\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n" + body + "\r\n.", "250");
+            smtp(in, out, "QUIT", "221");
+        }
+    }
+    static void smtp(BufferedReader in, OutputStream out, String line, String expect) throws IOException {
+        if (line != null) { out.write((line + "\r\n").getBytes(StandardCharsets.UTF_8)); out.flush(); }
+        String reply;
+        do { reply = in.readLine(); } while (reply != null && reply.length() > 3 && reply.charAt(3) == '-');
+        if (reply == null || !reply.startsWith(expect)) throw new IOException("Gmail replied: " + reply);
     }
 
     // ---------- HTTP ----------
@@ -327,6 +417,8 @@ public class Main {
             Map<String, String> f = form(ex); String r = p.substring(5); Object out;
             if (r.equals("register")) out = register(f);
             else if (r.equals("login")) out = login(f);
+            else if (r.equals("forgot")) out = forgot(f);
+            else if (r.equals("reset")) out = reset(f);
             else {
                 User u = sessions.get(ex.getRequestHeaders().getFirst("X-Token"));
                 if (u == null) { send(ex, 401, "application/json", js(m("error", "Please log in again.")).getBytes(StandardCharsets.UTF_8)); return; }
@@ -366,7 +458,8 @@ public class Main {
 
     public static void main(String[] args) throws Exception {
         if (Files.exists(FILE)) try (var i = new ObjectInputStream(Files.newInputStream(FILE))) { db = (Db) i.readObject(); } catch (Exception e) { System.out.println("Starting with a fresh database."); }
-        seed(); migrate();
+        seed(); migrate(); loadMail();
+        if (mailUser.isEmpty() || mailPass.isEmpty()) System.out.println("Forgot password is off: fill in mail.properties to turn it on.");
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
         HttpServer srv = HttpServer.create(new InetSocketAddress(port), 0);
         srv.createContext("/", Main::handle); srv.start();
