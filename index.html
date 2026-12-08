@@ -287,7 +287,7 @@ aside button.who:hover{background:#ffffff1c;border-color:var(--sun)}
 .gate #theme{position:static;flex:none}
 .g-hero{grid-area:hero;align-self:end;max-width:32rem}
 .g-hero h1{margin:0;font-size:clamp(2.2rem,5vw,4.2rem);line-height:1.02;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
-.g-hero p{margin:16px 0 0;color:var(--mute);font-size:1.075rem;max-width:34ch}
+.g-hero h1 em{font-style:normal;color:var(--sun)}
 .g-steps{grid-area:steps;align-self:start;list-style:none;margin:8px 0 0;padding:0;max-width:32rem}
 .g-steps li{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;padding-bottom:22px;color:var(--mute);font-size:.95rem;line-height:1.4}
 .g-steps li:last-child{padding-bottom:0}
@@ -323,6 +323,7 @@ aside button.who:hover{background:#ffffff1c;border-color:var(--sun)}
 :root.light .gate::before{background:radial-gradient(760px 460px at 0% 0%,#5AA2F02a,transparent 65%),repeating-radial-gradient(circle at 0% 100%,transparent 0 70px,#0B254512 70px 71px)}
 :root.light .g-card{border-color:var(--line);border-top-color:var(--sun);box-shadow:0 24px 60px -20px #0B254533}
 :root.light .g-card .seg button.on{color:#fff}
+:root.light .g-hero h1 em{color:#B97B00}
 :root.light .g-demo button:hover{background:#FFF6DC}
 @media(max-width:900px){
   .gate{grid-template-columns:minmax(0,560px);justify-content:center;grid-template-rows:none;
@@ -330,7 +331,6 @@ aside button.who:hover{background:#ffffff1c;border-color:var(--sun)}
   .g-brand{gap:10px}.g-brand .logo{width:42px;height:42px}
   .g-hero{align-self:auto;max-width:none;margin-top:6px}
   .g-hero h1{font-size:clamp(1.55rem,7vw,2.3rem)}
-  .g-hero p{font-size:.95rem;margin-top:6px;max-width:none}
   .g-card{align-self:auto;padding:20px 16px}
   .g-steps{align-self:auto;max-width:none;margin:6px 0 0}
 }
@@ -802,13 +802,13 @@ function authView(mode='login'){
   const reg=mode==='register';
   $('#root').innerHTML=`<div class="gate">
   <header class="g-top"><div class="g-brand"><img class="logo" src="LOGO" alt=""><div class="g-name"><small>STI College Alabang</small><span>Student Consultation System</span></div></div></header>
-  <div class="g-hero"><h1>Your concerns matter.</h1><p>Request a time with your teacher and get notified when they reply.</p></div>
+  <div class="g-hero"><h1>Your concerns <em>matter.</em></h1></div>
   <ol class="g-steps" aria-label="How it works"><li><span class="n">1</span><div><b>Check</b>View teacher availability.</div></li><li><span class="n">2</span><div><b>Request</b>Book an open slot and say the topic of your concern.</div></li><li><span class="n">3</span><div><b>Wait</b>Get notified as soon as it is approved, moved, or rejected.</div></li></ol>
   <section class="g-card"><form id="af"><div class="seg"><button type="button" class="${reg?'':'on'}" data-m="login">Log in</button><button type="button" class="${reg?'on':''}" data-m="register">Create account</button></div>
   ${reg?`<label for="name">Full name</label><input id="name" autocomplete="name" required>
   <label for="role">I am a</label><select id="role"><option value="student">Student</option><option value="teacher">Teacher</option></select>
   <p class="hint">New accounts must be approved by an admin before you can log in.</p>
-  <div id="tdf" style="display:none"><label for="tdept">Department</label><select id="tdept">${TDEPTS.map(x=>`<option>${x}</option>`).join('')}</select><p class="hint">Teach subjects for every program, such as PATHFIT? Choose All Programs or No specific program.</p></div>
+  <div id="tdf" style="display:none"><label for="tdept">Department</label><select id="tdept">${TDEPTS.map(x=>`<option>${x}</option>`).join('')}</select></div>
   <div id="stuf"><label for="sid">Student ID</label><input id="sid" inputmode="numeric" maxlength="11" pattern="02000[0-9]{6}" placeholder="02000XXXXXX" title="11 digits, starting with 02000" required>
   <label for="dept">Program</label><input type="hidden" id="dept"><button type="button" id="pbtn" aria-haspopup="dialog">Select your program</button><dialog id="pdlg" aria-labelledby="ptitle"><div class="phead"><div><h3 id="ptitle">Choose your program</h3><small>STI College Alabang</small></div><button type="button" id="pclose" aria-label="Close">&times;</button></div><div class="pfind"><input type="search" id="pq" placeholder="Search by name or code" aria-label="Search programs" autocomplete="off" autofocus></div><div class="plist"><section class="psec"><div class="pgroup">College</div><button type="button" class="popt" data-v="Bachelor of Science in Business Administration (BSBA)" aria-pressed="false"><b>BSBA</b><span>Bachelor of Science in Business Administration</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Computer Science (BSCS)" aria-pressed="false"><b>BSCS</b><span>Bachelor of Science in Computer Science</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Hospitality Management (BSHM)" aria-pressed="false"><b>BSHM</b><span>Bachelor of Science in Hospitality Management</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Information Technology (BSIT)" aria-pressed="false"><b>BSIT</b><span>Bachelor of Science in Information Technology</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Tourism Management (BSTM)" aria-pressed="false"><b>BSTM</b><span>Bachelor of Science in Tourism Management</span><i></i></button></section><section class="psec"><div class="pgroup">Senior High School</div><button type="button" class="popt" data-v="Arts, Social Sciences, and Humanities (ASSH)" aria-pressed="false"><b>ASSH</b><span>Arts, Social Sciences, and Humanities</span><i></i></button><button type="button" class="popt" data-v="Business and Entrepreneurship (B&amp;E)" aria-pressed="false"><b>B&amp;E</b><span>Business and Entrepreneurship</span><i></i></button><button type="button" class="popt" data-v="Hospitality and Tourism - Culinary Arts (HTCUA)" aria-pressed="false"><b>HTCUA</b><span>Hospitality and Tourism - Culinary Arts</span><i></i></button><button type="button" class="popt" data-v="Hospitality and Tourism - Tourism Operations (HTTO)" aria-pressed="false"><b>HTTO</b><span>Hospitality and Tourism - Tourism Operations</span><i></i></button><button type="button" class="popt" data-v="ICT Support and Computer Programming Technologies (ICT-SCPT)" aria-pressed="false"><b>ICT-SCPT</b><span>ICT Support and Computer Programming Technologies</span><i></i></button></section><p id="pnone" hidden>No program matches your search.</p></div></dialog></div>`:''}
   <label for="email">Email</label><input id="email" type="email" autocomplete="${reg?'username':'off'}" required>
