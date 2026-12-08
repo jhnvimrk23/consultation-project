@@ -62,6 +62,11 @@ h2{margin:0 0 4px;font-size:1.7rem;font-weight:800}
 .stat{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--sun);border-radius:10px;padding:14px}
 .stat b{font-size:1.8rem;display:block;line-height:1.1}
 .form3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end}
+.mtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.mtools input{flex:1 1 220px;width:auto;min-width:0}
+.mtools .seg{margin:0;flex:0 0 auto}
+.mtools .seg button{padding:9px 14px}
+.newtag{background:var(--sun);color:#0B2545;font-size:.72rem;font-weight:800;padding:2px 9px;border-radius:99px;letter-spacing:.03em;vertical-align:middle}
 .empty{border:2px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--mute)}
 .unread{border-left:6px solid var(--sun)}
 dialog{border:0;border-radius:12px;padding:24px;width:min(440px,92vw);background:var(--card);color:var(--ink)}
@@ -403,7 +408,7 @@ function seedLocalDb() {
   };
   const nextId = () => db.seq++;
   const seedUsers = [
-    ['Registrar Admin', 'admin@sti.edu', 'admin123', 'admin', 'Administration', ''],
+    ['Authorized Admin', 'admin@sti.edu', 'admin123', 'admin', 'Administration', ''],
     ['John Lloyd Deang', 'teacher@sti.edu', 'teacher123', 'teacher', 'Bachelor of Science in Information Technology', ''],
     ['Marc Balingit', 'reyes@sti.edu', 'teacher123', 'teacher', 'Bachelor of Science in Business Administration', ''],
     ['Juan Dela Cruz', 'student@sti.edu', 'student123', 'student', 'BSIT', '02000123456']
@@ -434,7 +439,11 @@ function getDb() {
       localStorage.setItem(DB_KEY, JSON.stringify(seeded));
       return seeded;
     }
-    return JSON.parse(raw);
+    const saved = JSON.parse(raw);
+    let renamed = false;
+    for (const u of saved.users || []) if (u.role === 'admin' && u.name === 'Registrar Admin') { u.name = 'Authorized Admin'; renamed = true; }
+    if (renamed) localStorage.setItem(DB_KEY, JSON.stringify(saved));
+    return saved;
   } catch {
     const seeded = seedLocalDb();
     localStorage.setItem(DB_KEY, JSON.stringify(seeded));
@@ -778,6 +787,7 @@ async function localApi(route, f = {}) {
       const t = db.users.find(x => x.id === Number(f.id) && x.role.startsWith('pending_'));
       if (!t) throw new Error('That account request no longer exists.');
       t.role = t.role.slice('pending_'.length);
+      { const n = new Date(), p = v => String(v).padStart(2, '0'); t.approvedAt = `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())} ${p(n.getHours())}:${p(n.getMinutes())}`; }
       addNote(t.id, 'Your account was approved. Welcome!');
       saveDb(db);
       return { ok: true };
@@ -787,6 +797,34 @@ async function localApi(route, f = {}) {
       const idx = db.users.findIndex(x => x.id === Number(f.id) && x.role.startsWith('pending_'));
       if (idx < 0) throw new Error('That account request no longer exists.');
       db.users.splice(idx, 1); // also frees the email and student ID
+      saveDb(db);
+      return { ok: true };
+    }
+    case 'members':
+      need('admin');
+      return db.users.filter(x => x.role === 'student' || x.role === 'teacher')
+        .sort((a, b) => (b.approvedAt || '').localeCompare(a.approvedAt || '') || b.id - a.id)
+        .map(x => ({ ...userRow(x), approvedAt: x.approvedAt || '' }));
+    case 'removemember': {
+      need('admin');
+      const t = db.users.find(x => x.id === Number(f.id) && (x.role === 'student' || x.role === 'teacher'));
+      if (!t) throw new Error('That member no longer exists.');
+      const teacher = t.role === 'teacher';
+      const mine = new Set(db.slots.filter(s => s.teacher === t.id).map(s => s.id));
+      for (const a of [...db.appts]) {
+        if (!(teacher ? mine.has(a.slot) : a.student === t.id)) continue;
+        const s = sid(a.slot);
+        if (active(a) && s) {
+          if (teacher) addNote(a.student, `Your consultation on ${fmt(s)} was cancelled because ${t.name} is no longer with the school.`);
+          else addNote(s.teacher, `The consultation on ${fmt(s)} was cancelled because ${t.name} is no longer enrolled.`);
+        }
+        db.appts = db.appts.filter(x => x !== a);
+      }
+      db.slots = db.slots.filter(s => s.teacher !== t.id);
+      Object.keys(db.days).forEach(k => { if (k.startsWith(t.id + '|')) delete db.days[k]; });
+      db.notes = db.notes.filter(n => n.user !== t.id);
+      Object.keys(db.sessions).forEach(k => { if (db.sessions[k] === t.id) delete db.sessions[k]; });
+      db.users = db.users.filter(x => x !== t);
       saveDb(db);
       return { ok: true };
     }
@@ -898,9 +936,9 @@ function logout(silent){tok=null;me=null;SCAL=null;localStorage.removeItem('sti_
 /* ---------- shell ---------- */
 const TABS={student:[['home','Dashboard'],['find','Book a consultation'],['mine','My appointments'],['history','History'],['notes','Notifications']],
   teacher:[['home','Dashboard'],['slots','My availability'],['reqs','Appointment requests'],['history','History'],['notes','Notifications']],
-  admin:[['home','Dashboard'],['all','All appointments'],['history','History'],['approvals','Account approvals'],['faculty','Teachers']]};
-const NAVG=[['Overview',['home']],['Consultations',['find','slots','reqs','mine','all','history']],['Manage',['approvals','faculty','roster']],['Updates',['notes']]];
-const ICONS={home:'M3 11l9-8 9 8M5 10v10h14V10',find:'M12 5v14M5 12h14',slots:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',reqs:'M4 4h16v16H4zM4 14h5l1 3h4l1-3h5',mine:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',all:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',history:'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v5l3 2',approvals:'M4 12l5 5L20 6',faculty:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6',roster:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',notes:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4'};
+  admin:[['home','Dashboard'],['all','All appointments'],['history','History'],['approvals','Account approvals'],['members','Members'],['faculty','Teachers']]};
+const NAVG=[['Overview',['home']],['Consultations',['find','slots','reqs','mine','all','history']],['Manage',['approvals','members','faculty','roster']],['Updates',['notes']]];
+const ICONS={home:'M3 11l9-8 9 8M5 10v10h14V10',find:'M12 5v14M5 12h14',slots:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',reqs:'M4 4h16v16H4zM4 14h5l1 3h4l1-3h5',mine:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',all:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',history:'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v5l3 2',approvals:'M3 5h18v14H3zM7.5 10.5a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0M6.4 16c.5-1.3 1.5-2 2.9-2s2.4.7 2.9 2M14.5 10h3.5M14.5 14h2.5',members:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.3 2.9-5 6.5-5s6.5 1.7 6.5 5M16 4.3a3.5 3.5 0 0 1 0 6.6M18 15.3c2.2.5 3.5 2 3.5 4.7',faculty:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6',roster:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',notes:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4'};
 const navIcon=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 // Dark mode: follows the device until the user flips the switch, then remembers the choice.
 const darkRules=[...document.styleSheets].flatMap(s=>{try{return[...s.cssRules]}catch{return[]}}).filter(r=>r.media&&r.media.mediaText.includes('prefers-color-scheme: dark'));
@@ -1130,6 +1168,32 @@ const VIEWS={
       await api(act,{id:b.closest('.card').dataset.id});
       toast(act==='approveaccount'?'Account approved.':'Request rejected.');await shell();
     }));
+  },
+  async members(){
+    const all=await api('members');
+    const wk=Date.now()-7*864e5;
+    const isNew=x=>x.approvedAt&&new Date(x.approvedAt.replace(' ','T')).getTime()>=wk;
+    const nS=all.filter(x=>x.role==='student').length;
+    let flt='all';
+    $('#main').innerHTML=head('Members','Everyone with an approved account. Remove students who are no longer enrolled and teachers who are no longer employed.')+
+      `<div class="stats"><div class="stat"><b>${all.length}</b>Total members</div><div class="stat"><b>${nS}</b>Students</div><div class="stat"><b>${all.length-nS}</b>Teachers</div><div class="stat"><b>${all.filter(isNew).length}</b>New this week</div></div>`+
+      `<div class="mtools"><input id="mq" type="search" placeholder="Search name, email or student ID" aria-label="Search members"><div class="seg">${[['all','All'],['student','Students'],['teacher','Teachers']].map(([k,l])=>`<button type="button" data-f="${k}" class="${k===flt?'on':''}">${l}</button>`).join('')}</div></div><div id="mlist"></div>`;
+    const card=x=>`<div class="card row"><div><strong>${esc(x.name)}</strong> <span class="mute">${x.role==='student'?'Student':'Teacher'}</span>${isNew(x)?' <span class="newtag">New</span>':''}<div class="mute">${esc(x.email)} / ${esc(x.dept)}</div>${x.studentId?`<div class="sidline">Student ID <b>${esc(x.studentId)}</b></div>`:''}${x.approvedAt?`<div class="mute">Approved ${esc(x.approvedAt)}</div>`:''}</div><div class="acts"><button class="btn sm bad" data-rm="${x.id}">Remove</button></div></div>`;
+    const draw=()=>{
+      const q=$('#mq').value.trim().toLowerCase();
+      const l=all.filter(x=>(flt==='all'||x.role===flt)&&(!q||[x.name,x.email,x.studentId,x.dept].join(' ').toLowerCase().includes(q)));
+      const fresh=l.filter(isNew),rest=l.filter(x=>!isNew(x));
+      $('#mlist').innerHTML=l.length?(fresh.length?`<h3 class="h3">Recently approved (${fresh.length})</h3>`+fresh.map(card).join(''):'')+(rest.length?`<h3 class="h3">${fresh.length?'Other members':'All members'} (${rest.length})</h3>`+rest.map(card).join(''):''):'<div class="empty">No members match.</div>';
+      document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>run(async()=>{
+        const x=all.find(y=>y.id===Number(b.dataset.rm));
+        if(!confirm(`Remove ${x.name}?\n\nThey will no longer be able to log in, and their consultations will be cancelled and deleted. This cannot be undone.`))return;
+        await api('removemember',{id:x.id});
+        toast(`${x.name} was removed.`);await shell();
+      }));
+    };
+    $('#mq').oninput=draw;
+    document.querySelectorAll('.mtools [data-f]').forEach(b=>b.onclick=()=>{flt=b.dataset.f;document.querySelectorAll('.mtools [data-f]').forEach(y=>y.classList.toggle('on',y===b));draw()});
+    draw();
   },
   async slots(){
     const [sl,ov]=await Promise.all([api('myslots'),api('mydays')]);
