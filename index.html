@@ -96,6 +96,62 @@ dialog::backdrop{background:#0B254599}
 .topbrand .brand{font-size:1.4rem;line-height:1.15}
 .topbrand .logo{width:60px;height:60px}
 
+/* ===== Landing / auth redesign ===== */
+.land{--card:#111C33;--ink:#EEF3FC;--mute:#9FB0CF;--line:#2A3C61;--blue:#5AA2F0;
+  min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,72px);
+  align-items:center;padding:clamp(20px,4vw,48px) clamp(20px,6vw,88px);color:var(--ink);position:relative;overflow:hidden;
+  background:radial-gradient(900px 520px at 8% -8%,#1B4B8C55,transparent 60%),radial-gradient(700px 480px at 100% 100%,#FFC72C1f,transparent 60%),#081A33}
+.land::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background:repeating-radial-gradient(circle at 0% 100%,transparent 0 70px,#ffffff0a 70px 71px);-webkit-mask-image:radial-gradient(ellipse at 20% 80%,#000,transparent 70%);mask-image:radial-gradient(ellipse at 20% 80%,#000,transparent 70%)}
+.land>*{position:relative}
+.land{--py:clamp(20px,4vw,48px)}
+.l-left{align-self:start;position:sticky!important;top:0;min-height:calc(100vh - 2*var(--py))}
+.l-card{align-self:center}
+.l-brand{display:inline-flex;align-items:center;gap:16px;font-weight:800;font-size:1.4rem;letter-spacing:.01em}
+.l-brand .logo{width:76px;height:76px;box-shadow:0 0 0 4px #FFC72C33}
+.l-brand small{display:block;font-weight:500;color:var(--mute);font-size:.9rem;letter-spacing:.08em;text-transform:uppercase}
+.l-left{display:flex;flex-direction:column;gap:clamp(22px,4vh,38px);justify-content:flex-start}
+.l-hero h1{font-size:clamp(2.5rem,5.6vw,4.6rem);line-height:1;font-weight:800;margin:0;letter-spacing:-.025em}
+.l-hero h1 em{font-style:normal;color:var(--sun)}
+.l-hero p{margin:0;color:#C5D2EA;font-size:1.125rem;max-width:46ch}
+.l-hero{margin-top:auto}
+.l-steps{margin-top:clamp(14px,2.5vh,28px)!important;margin-bottom:auto!important;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:0;list-style:none;max-width:560px}
+.l-steps li{background:#ffffff0a;border:1px solid #ffffff1f;border-radius:14px;padding:14px;font-size:.88rem;color:#C5D2EA;line-height:1.35}
+.l-steps b{display:flex;align-items:center;gap:8px;color:#fff;font-size:.95rem;margin-bottom:4px}
+.l-steps b span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--sun);color:#0B2545;font-size:.8rem}
+.l-prev{background:#ffffff0d;border:1px solid #ffffff22;border-radius:16px;padding:16px 18px;max-width:560px;backdrop-filter:blur(6px)}
+.l-prev .ph{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mute);margin-bottom:10px;gap:8px}
+.l-prev .ph strong{color:#fff;font-size:.9rem}
+.l-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.l-days div{text-align:center;border-radius:10px;padding:7px 0 8px;font-size:.78rem;color:var(--mute);background:#ffffff08}
+.l-days div b{display:block;color:#fff;font-size:.95rem}
+.l-days i{display:block;width:7px;height:7px;border-radius:50%;margin:5px auto 0}
+.l-days .sel{outline:2px solid var(--sun);background:#FFC72C14}
+.l-prev .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:.85rem}
+.l-prev .ch{border:1px solid #5AA2F0;color:#9CC8FA;border-radius:7px;padding:4px 10px}
+.l-prev .ok{margin-left:auto;color:#4CC38A;font-weight:700;display:flex;align-items:center;gap:6px}
+.l-card{background:linear-gradient(180deg,#14213C,#0F1A30);border:1px solid #ffffff1f;border-top:4px solid var(--sun);border-radius:20px;
+  padding:clamp(22px,3vw,36px);box-shadow:0 30px 70px -20px #000a;width:100%;max-width:440px;justify-self:center}
+.l-card h2{font-size:1.6rem;margin:0 0 4px}
+.l-card .sub{margin:0 0 20px;color:var(--mute);font-size:.95rem}
+.l-card .seg{background:#0B1528;padding:4px;border-radius:12px;gap:4px;border:1px solid var(--line);margin-bottom:22px}
+.l-card .seg button{border-radius:9px;padding:9px}
+.l-card .seg button.on{background:var(--blue);color:#06142B}
+.l-card label{font-size:.85rem;margin-top:14px;color:#DCE6F7}
+.l-card input,.l-card select{background:#0B1528;border-color:var(--line);padding:12px 14px;border-radius:10px;transition:border-color .15s,box-shadow .15s}
+.l-card input:focus,.l-card select:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #5AA2F055}
+.l-card .btn.full{margin-top:22px;padding:13px;font-size:1rem;background:var(--sun);color:#0B2545;border-radius:10px;transition:transform .12s,filter .12s}
+.l-card .btn.full:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.hint{margin:6px 0 0;font-size:.8rem;color:var(--mute)}
+.l-demo{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.l-demo p{margin:0 0 10px;font-size:.8rem;color:var(--mute)}
+.l-demo div{display:flex;gap:8px;flex-wrap:wrap}
+.l-demo button{flex:1;min-width:92px;background:#0B1528;border:1px solid var(--line);color:#DCE6F7;border-radius:10px;padding:9px 10px;cursor:pointer;font-weight:700;font-size:.85rem;transition:border-color .15s,background .15s}
+.l-demo button:hover{border-color:var(--sun);background:#16223A}
+.l-demo button small{display:block;font-weight:500;color:var(--mute);font-size:.72rem}
+.l-foot{font-size:.78rem;color:#7F90B0;margin-top:14px;text-align:center}
+@media(max-width:900px){.l-left{position:static!important;min-height:0;align-self:auto}.land{grid-template-columns:1fr;gap:28px;padding:22px 18px 36px}.l-card{order:-1;max-width:none}.l-left{gap:22px}.l-prev{display:none}}
+@media(max-width:520px){.l-steps{grid-template-columns:1fr}.l-hero h1{font-size:2.4rem}}
+@media(prefers-reduced-motion:no-preference){.l-left>*,.l-card{animation:rise .5s ease-out both}.l-left>*:nth-child(2){animation-delay:.08s}.l-left>*:nth-child(3){animation-delay:.16s}.l-card{animation-delay:.12s}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
 /* sidebar brand tidy */
 aside .brand{font-size:.9rem;align-items:center}aside .logo{width:38px;height:38px}
 
@@ -219,7 +275,16 @@ aside button.who:hover{background:#ffffff1c;border-color:var(--sun)}
 .pacts label{margin:0;cursor:pointer}
 #uname{width:100%;box-sizing:border-box}
 .pfoot{display:flex;justify-content:flex-end;gap:8px}
-:root.light .forgot,:root.light .g-card .eye{color:#0057A8}
+:root.light .land{--card:#fff;--ink:#14213D;--mute:#5B6780;--line:#D5DDEA;--blue:#0057A8;background:linear-gradient(135deg,#EAF1FB,#F6F8FC 60%,#FFF6DC);color:var(--ink)}
+:root.light .land::before{background:repeating-radial-gradient(circle at 0% 100%,transparent 0 70px,#0B254514 70px 71px)}
+:root.light .l-brand,:root.light .l-hero h1,:root.light .l-steps b{color:#0B2545}
+:root.light .l-steps li{background:#fff;border-color:var(--line);color:var(--mute)}
+:root.light .l-card{background:#fff;border-color:var(--line);border-top-color:var(--sun);color:var(--ink);box-shadow:0 24px 60px #0B254522}
+:root.light .l-card label{color:var(--ink)}
+:root.light .l-card .seg,:root.light .l-card input,:root.light .l-card select,:root.light .l-demo button{background:#F3F6FB;color:var(--ink)}
+:root.light .l-card .seg button.on{background:var(--blue);color:#fff}
+:root.light .l-demo button:hover{background:#FFF6DC}
+:root.light .forgot,:root.light .l-card .eye{color:#0057A8}
 :root.light #pdlg{background:#fff;color:#14213D;border-color:#D5DDEA}
 :root.light #pdlg::backdrop{background:#0B254566}
 :root.light #pdlg .popt{background:#F3F6FB;border-color:#D5DDEA}
@@ -227,6 +292,8 @@ aside button.who:hover{background:#ffffff1c;border-color:var(--sun)}
 :root.light #pdlg .popt b{background:#0057A81a;color:#0057A8}
 :root.light #pdlg small,:root.light #pdlg .pgroup,:root.light #pnone{color:#5B6780}
 :root.light #pclose{background:#0B254512}
+.land #theme{position:absolute}
+@media(max-width:900px){.land{padding-top:72px}}
 #pdept{width:100%;box-sizing:border-box}
 #profdlg{max-height:92vh;overflow-y:auto}
 .sidline{margin-top:8px;font-size:.85rem;color:var(--mute)}
@@ -261,80 +328,25 @@ aside button.who:hover{background:#ffffff1c;border-color:var(--sun)}
   .app .card{padding:14px;overflow-wrap:anywhere}
   input,select,textarea{font-size:16px!important}
 }
+@media(max-width:900px){
+  .land{padding:18px 14px 32px;gap:18px;align-content:start}
+  .land .l-left{display:contents}
+  .land .l-brand{order:1;padding-right:48px;gap:12px;font-size:1.05rem;line-height:1.25}
+  .land .l-brand .logo{width:48px;height:48px;flex:none}
+  .land .l-brand small{font-size:.68rem}
+  .land .l-card{order:2;padding:20px 16px}
+  .land .l-hero{order:3;margin:8px 0 0}
+  .land .l-hero h1{font-size:2.1rem}
+  .land .l-steps{order:4;max-width:none;margin:0!important}
+  .land #theme{top:20px;right:14px}
+  .land .l-demo div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .land .l-demo button{min-width:0;padding:10px 4px}
+  .land .l-demo button small{display:none}
+}
 @media(max-width:800px){
   .app .tg{display:flex;width:100%;box-sizing:border-box;margin-right:0}
   .app .tg button{flex:1;min-width:0;min-height:42px}
 }
-/* ===== Sign-in screen ===== */
-.gate{--card:#0F1D36;--ink:#EEF3FC;--mute:#A6B5D2;--line:#2A3D63;--blue:#6BAAF2;
-  --g-bg:#071426;--g-field:#091526;--g-ring:#6BAAF266;
-  min-height:100vh;min-height:100dvh;display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,460px);grid-template-rows:auto 1fr 1fr;
-  grid-template-areas:"top top" "hero card" "steps card";
-  column-gap:clamp(32px,7vw,112px);row-gap:clamp(20px,4vh,36px);
-  padding:clamp(18px,3.5vw,40px) clamp(20px,6vw,88px) clamp(28px,5vw,56px);
-  background:var(--g-bg);color:var(--ink);position:relative;overflow:hidden;isolation:isolate}
-.gate::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(760px 460px at 0% 0%,#1B4B8C40,transparent 65%),
-  repeating-radial-gradient(circle at 0% 100%,transparent 0 70px,#ffffff0b 70px 71px);
-  -webkit-mask-image:radial-gradient(ellipse at 15% 85%,#000,transparent 75%);mask-image:radial-gradient(ellipse at 15% 85%,#000,transparent 75%)}
-.g-top{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.g-brand{display:flex;align-items:center;gap:14px;min-width:0}
-.g-brand .logo{width:52px;height:52px;box-shadow:0 0 0 4px #FFC72C33}
-.g-name{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.15}
-.g-name small{font-size:.8rem;font-weight:500;color:var(--mute)}
-.g-name span{font-size:clamp(.7rem,3.7vw,1.3rem);font-weight:800;white-space:nowrap;letter-spacing:-.005em}
-.gate #theme{position:static;flex:none}
-.g-hero{grid-area:hero;align-self:end;max-width:32rem}
-.g-hero h1{margin:0;font-size:clamp(2.2rem,5vw,4.2rem);line-height:1.02;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
-.g-hero h1 em{font-style:normal;color:var(--sun)}
-.g-steps{grid-area:steps;align-self:start;list-style:none;margin:8px 0 0;padding:0;max-width:32rem}
-.g-steps li{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;padding-bottom:22px;color:var(--mute);font-size:.95rem;line-height:1.4}
-.g-steps li:last-child{padding-bottom:0}
-.g-steps li:not(:last-child)::before{content:"";position:absolute;left:15px;top:36px;bottom:4px;width:2px;border-radius:2px;background:linear-gradient(#FFC72C,#FFC72C33)}
-.g-steps .n{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--sun);color:#0B2545;font-weight:800;font-size:.9rem}
-.g-steps b{display:block;color:var(--ink);font-size:1rem;margin-bottom:1px}
-.g-card{grid-area:card;align-self:center;width:100%;background:var(--card);border:1px solid #ffffff1c;border-top:4px solid var(--sun);
-  border-radius:22px;padding:clamp(22px,3vw,34px);box-shadow:0 30px 70px -24px #000b}
-.g-card .seg{background:var(--g-field);padding:4px;gap:4px;border-radius:14px;margin-bottom:22px}
-.g-card .seg button{border-radius:10px;padding:11px 8px;transition:color .15s}
-.g-card .seg button:not(.on):hover{color:var(--ink)}
-.g-card .seg button.on{background:var(--blue);color:#06142B}
-.g-card label{font-size:.875rem;margin:16px 0 6px;color:var(--ink)}
-.g-card input,.g-card select{background:var(--g-field);border:1px solid var(--line);border-radius:12px;padding:13px 14px;min-height:48px;transition:border-color .15s,box-shadow .15s}
-.g-card input:focus,.g-card select:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px var(--g-ring)}
-.g-card #pbtn{background:var(--g-field);border-color:var(--line);border-radius:12px;padding:13px 14px;min-height:48px}
-.g-card .eye{color:var(--blue)}
-.g-lrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:16px}
-.g-card .g-lrow label{margin:0 0 6px}
-.g-card .g-lrow .forgot{margin:0;padding:0;font-size:.85rem;color:var(--blue)}
-.g-card>.forgot{margin:14px auto 0;color:var(--blue)}
-.g-card .hint{margin:8px 0 0;font-size:.82rem;line-height:1.4;color:var(--mute)}
-.g-card .ftitle{font-size:1.5rem;margin:0 0 6px}
-.g-card .btn.full{margin-top:24px;padding:14px;min-height:50px;font-size:1rem;background:var(--sun);color:#0B2545;border-radius:12px;transition:transform .12s,filter .12s}
-.g-card .btn.full:hover{filter:brightness(1.06);transform:translateY(-1px)}
-.g-demo{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
-.g-demo p{margin:0 0 12px;font-size:.85rem;color:var(--mute)}
-.g-demo div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.g-demo button{background:var(--g-field);border:1px solid var(--line);border-radius:12px;padding:10px 6px;font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer;text-align:center;transition:border-color .15s}
-.g-demo button:hover{border-color:var(--sun)}
-.g-demo button small{display:block;margin-top:2px;font-weight:500;font-size:.7rem;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
-:root.light .gate{--card:#fff;--ink:#0B2545;--mute:#55627C;--line:#D3DCEB;--blue:#0057A8;--g-bg:#EEF3FA;--g-field:#F4F7FC;--g-ring:#0057A833}
-:root.light .gate::before{background:radial-gradient(760px 460px at 0% 0%,#5AA2F02a,transparent 65%),repeating-radial-gradient(circle at 0% 100%,transparent 0 70px,#0B254512 70px 71px)}
-:root.light .g-card{border-color:var(--line);border-top-color:var(--sun);box-shadow:0 24px 60px -20px #0B254533}
-:root.light .g-card .seg button.on{color:#fff}
-:root.light .g-hero h1 em{color:#B97B00}
-:root.light .g-demo button:hover{background:#FFF6DC}
-@media(max-width:900px){
-  .gate{grid-template-columns:minmax(0,560px);justify-content:center;grid-template-rows:none;
-    grid-template-areas:"top" "hero" "card" "steps";row-gap:20px;align-content:start;padding:16px 16px 40px}
-  .g-brand{gap:10px}.g-brand .logo{width:42px;height:42px}
-  .g-hero{align-self:auto;max-width:none;margin-top:6px}
-  .g-hero h1{font-size:clamp(1.55rem,7vw,2.3rem)}
-  .g-card{align-self:auto;padding:20px 16px}
-  .g-steps{align-self:auto;max-width:none;margin:6px 0 0}
-}
-@media(max-width:520px){.g-demo button small{display:none}}
 </style>
 </head>
 <body>
@@ -800,26 +812,29 @@ function wireEyes(){
 }
 function authView(mode='login'){
   const reg=mode==='register';
-  $('#root').innerHTML=`<div class="gate">
-  <header class="g-top"><div class="g-brand"><img class="logo" src="LOGO" alt=""><div class="g-name"><small>STI College Alabang</small><span>Student Consultation System</span></div></div></header>
-  <div class="g-hero"><h1>Your concerns <em>matter.</em></h1></div>
-  <ol class="g-steps" aria-label="How it works"><li><span class="n">1</span><div><b>Check</b>View teacher availability.</div></li><li><span class="n">2</span><div><b>Request</b>Book an open slot and say the topic of your concern.</div></li><li><span class="n">3</span><div><b>Wait</b>Get notified as soon as it is approved, moved, or rejected.</div></li></ol>
-  <section class="g-card"><form id="af"><div class="seg"><button type="button" class="${reg?'':'on'}" data-m="login">Log in</button><button type="button" class="${reg?'on':''}" data-m="register">Create account</button></div>
+  $('#root').innerHTML=`<div class="land">
+  <div class="l-left">
+    <div class="l-brand"><img class="logo" src="LOGO" alt=""><div><small>STI College Alabang</small>Student Consultation System</div></div>
+    <div class="l-hero"><h1>Your concerns <em>matter.</em></h1></div>
+    <ol class="l-steps"><li><b><span>1</span>Check</b>View teacher availability.</li><li><b><span>2</span>Request</b>Book an open slot and say the topic of your concern.</li><li><b><span>3</span>Wait</b>Get notified as soon as it is approved, moved, or rejected.</li></ol>
+  </div>
+  <section class="l-card"><form id="af"><div class="seg"><button type="button" class="${reg?'':'on'}" data-m="login">Log in</button><button type="button" class="${reg?'on':''}" data-m="register">Create account</button></div>
   ${reg?`<label for="name">Full name</label><input id="name" autocomplete="name" required>
   <label for="role">I am a</label><select id="role"><option value="student">Student</option><option value="teacher">Teacher</option></select>
   <p class="hint">New accounts must be approved by an admin before you can log in.</p>
-  <div id="tdf" style="display:none"><label for="tdept">Department</label><select id="tdept">${TDEPTS.map(x=>`<option>${x}</option>`).join('')}</select></div>
+  <div id="tdf" style="display:none"><label for="tdept">Department</label><select id="tdept">${TDEPTS.map(x=>`<option>${x}</option>`).join('')}</select><p class="hint">Teach subjects for every program, such as PATHFIT? Choose All Programs or No specific program.</p></div>
   <div id="stuf"><label for="sid">Student ID</label><input id="sid" inputmode="numeric" maxlength="11" pattern="02000[0-9]{6}" placeholder="02000XXXXXX" title="11 digits, starting with 02000" required>
   <label for="dept">Program</label><input type="hidden" id="dept"><button type="button" id="pbtn" aria-haspopup="dialog">Select your program</button><dialog id="pdlg" aria-labelledby="ptitle"><div class="phead"><div><h3 id="ptitle">Choose your program</h3><small>STI College Alabang</small></div><button type="button" id="pclose" aria-label="Close">&times;</button></div><div class="pfind"><input type="search" id="pq" placeholder="Search by name or code" aria-label="Search programs" autocomplete="off" autofocus></div><div class="plist"><section class="psec"><div class="pgroup">College</div><button type="button" class="popt" data-v="Bachelor of Science in Business Administration (BSBA)" aria-pressed="false"><b>BSBA</b><span>Bachelor of Science in Business Administration</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Computer Science (BSCS)" aria-pressed="false"><b>BSCS</b><span>Bachelor of Science in Computer Science</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Hospitality Management (BSHM)" aria-pressed="false"><b>BSHM</b><span>Bachelor of Science in Hospitality Management</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Information Technology (BSIT)" aria-pressed="false"><b>BSIT</b><span>Bachelor of Science in Information Technology</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Tourism Management (BSTM)" aria-pressed="false"><b>BSTM</b><span>Bachelor of Science in Tourism Management</span><i></i></button></section><section class="psec"><div class="pgroup">Senior High School</div><button type="button" class="popt" data-v="Arts, Social Sciences, and Humanities (ASSH)" aria-pressed="false"><b>ASSH</b><span>Arts, Social Sciences, and Humanities</span><i></i></button><button type="button" class="popt" data-v="Business and Entrepreneurship (B&amp;E)" aria-pressed="false"><b>B&amp;E</b><span>Business and Entrepreneurship</span><i></i></button><button type="button" class="popt" data-v="Hospitality and Tourism - Culinary Arts (HTCUA)" aria-pressed="false"><b>HTCUA</b><span>Hospitality and Tourism - Culinary Arts</span><i></i></button><button type="button" class="popt" data-v="Hospitality and Tourism - Tourism Operations (HTTO)" aria-pressed="false"><b>HTTO</b><span>Hospitality and Tourism - Tourism Operations</span><i></i></button><button type="button" class="popt" data-v="ICT Support and Computer Programming Technologies (ICT-SCPT)" aria-pressed="false"><b>ICT-SCPT</b><span>ICT Support and Computer Programming Technologies</span><i></i></button></section><p id="pnone" hidden>No program matches your search.</p></div></dialog></div>`:''}
   <label for="email">Email</label><input id="email" type="email" autocomplete="${reg?'username':'off'}" required>
-  <div class="g-lrow"><label for="pw">Password</label>${reg?'':'<button type="button" class="forgot" id="forgot">Forgot password?</button>'}</div><div class="pwbox"><input id="pw" type="password" autocomplete="new-password" required minlength="${reg?6:1}">${EYEBTN}</div>
+  <label for="pw">Password</label><div class="pwbox"><input id="pw" type="password" autocomplete="new-password" required minlength="${reg?6:1}">${EYEBTN}</div>
+  ${reg?'':'<button type="button" class="forgot" id="forgot">Forgot password?</button>'}
   <button class="btn full">${reg?'Create account':'Log in'}</button></form>
-  ${reg?'':`<div class="g-demo"><p>Or try a demo account</p><div>
+  ${reg?'':`<div class="l-demo"><p>Try a demo account:</p><div>
   <button type="button" data-demo="student@sti.edu|student123">Student<small>student@sti.edu</small></button>
   <button type="button" data-demo="teacher@sti.edu|teacher123">Teacher<small>teacher@sti.edu</small></button>
   <button type="button" data-demo="admin@sti.edu|admin123">Admin<small>admin@sti.edu</small></button></div></div>`}</section></div>`.replace('LOGO',LOGO);
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>authView(b.dataset.m));
-  $('.g-top').insertAdjacentHTML('beforeend',themeButton());wireTheme();
+  $('.land').insertAdjacentHTML('beforeend',themeButton());wireTheme();
   if(!reg)$('#forgot').onclick=()=>forgotView($('#email').value);
   // keep login fields empty until the user types or picks a demo account (blocks browser autofill)
   let touched=false;
@@ -859,7 +874,7 @@ function authView(mode='login'){
   })};
 }
 function forgotView(email='',sent=false){
-  $('.g-card').innerHTML=`<form id="ff"><h2 class="ftitle">Reset password</h2>
+  $('.l-card').innerHTML=`<form id="ff"><h2 class="ftitle">Reset password</h2>
   <p class="hint">${sent?'Enter the 6-digit code from your email, then choose a new password. Check your spam folder too.':'Enter your account email and we will send you a 6-digit code.'}</p>
   <label for="femail">Email</label><input id="femail" type="email" value="${esc(email)}" ${sent?'readonly':''} required>
   ${sent?`<label for="fcode">Code</label><input id="fcode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required>
