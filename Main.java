@@ -13,10 +13,13 @@ import java.util.stream.*;
 public class Main {
     static class User implements Serializable {
         private static final long serialVersionUID = 4876516633630164443L; // pinned so older consultation.db files still load
-        int id; String name, email, hash, role, dept, studentId, department, username, photo; // dept = program for students
+        int id; String name, email, hash, role, dept, studentId, department, username, photo, approvedAt, subjects; boolean everyProgram; // dept = program for students
     }
     static class Slot implements Serializable { int id, teacher; String date, start, end; }
-    static class Appt implements Serializable { int id, slot, student; String topic, status; }
+    static class Appt implements Serializable {
+        private static final long serialVersionUID = -7753460381295080293L; // pinned so older consultation.db files still load
+        int id, slot, student; String topic, status; boolean rescheduled; // rescheduled = the teacher moved it to another time
+    }
     static class Note implements Serializable { int id, user; String msg, time; boolean read; }
     static class Db implements Serializable {
         private static final long serialVersionUID = -7216912647763153379L; // pinned so older consultation.db files still load
@@ -24,6 +27,7 @@ public class Main {
         List<User> users = new ArrayList<>(); List<Slot> slots = new ArrayList<>();
         List<Appt> appts = new ArrayList<>(); List<Note> notes = new ArrayList<>(); int seq = 1;
         Map<String, String> days = new HashMap<>();
+        Set<String> seeded = new HashSet<>(); // one-time data additions already applied (null in older files)
     }
     static class Err extends RuntimeException { Err(String m) { super(m); } }
 
@@ -63,7 +67,7 @@ public class Main {
     static User uid(int i) { return db.users.stream().filter(x -> x.id == i).findFirst().orElse(null); }
     static Slot sid(int i) { return db.slots.stream().filter(x -> x.id == i).findFirst().orElse(null); }
     static boolean active(Appt a) { return a.status.equals("PENDING") || a.status.equals("APPROVED"); }
-    static Appt taker(Slot s) { return db.appts.stream().filter(a -> a.slot == s.id && active(a)).findFirst().orElse(null); }
+    static Appt taker(Slot s) { return db.appts.stream().filter(a -> a.slot == s.id && (active(a) || a.status.equals("COMPLETED"))).findFirst().orElse(null); }
     static boolean past(Slot s) { return LocalDateTime.parse(s.date + "T" + s.start).isBefore(LocalDateTime.now()); }
     static boolean overlap(Slot a, Slot b) { return a.date.equals(b.date) && a.start.compareTo(b.end) < 0 && b.start.compareTo(a.end) < 0; }
     static boolean clash(int student, Slot s, Appt except) {
@@ -79,14 +83,16 @@ public class Main {
     static void save() {
         try (var o = new ObjectOutputStream(Files.newOutputStream(FILE))) { o.writeObject(db); } catch (IOException e) { e.printStackTrace(); }
     }
-    static Map<String, Object> userRow(User u) { return m("id", u.id, "name", u.name, "email", u.email, "role", u.role, "dept", u.dept, "studentId", u.studentId == null ? "" : u.studentId, "department", u.department == null ? "" : u.department, "username", u.username == null ? "" : u.username, "photo", u.photo == null ? "" : u.photo); }
+    static Map<String, Object> userRow(User u) { return m("id", u.id, "name", u.name, "email", u.email, "role", u.role, "dept", u.dept, "studentId", u.studentId == null ? "" : u.studentId, "department", u.department != null && !u.department.isEmpty() ? u.department : (u.role.equals("student") ? (u.dept == null ? "" : u.dept) : ""), "username", u.username == null ? "" : u.username, "photo", u.photo == null ? "" : u.photo); }
     static Map<String, Object> slotRow(Slot s) {
         return m("id", s.id, "date", s.date, "start", s.start, "end", s.end, "taken", taker(s) != null, "past", past(s));
     }
     static Map<String, Object> apptRow(Appt a) {
-        Slot s = sid(a.slot);
-        return m("id", a.id, "status", a.status, "topic", a.topic, "date", s.date, "start", s.start, "end", s.end,
-                "student", uid(a.student).name, "studentDept", uid(a.student).dept, "studentDepartment", uid(a.student).department == null ? "" : uid(a.student).department, "studentId", uid(a.student).studentId == null ? "" : uid(a.student).studentId, "teacher", uid(s.teacher).name);
+        Slot s = sid(a.slot); User stu = uid(a.student), tch = s == null ? null : uid(s.teacher); // any of these can be gone after a removal
+        return m("id", a.id, "status", a.status, "rescheduled", a.rescheduled, "topic", a.topic, "date", s == null ? "" : s.date, "start", s == null ? "" : s.start, "end", s == null ? "" : s.end,
+                "student", stu == null ? "Unknown" : stu.name, "studentDept", stu == null || stu.dept == null ? "" : stu.dept,
+                "studentDepartment", stu == null ? "" : (stu.department != null && !stu.department.isEmpty() ? stu.department : (stu.dept == null ? "" : stu.dept)),
+                "studentId", stu == null || stu.studentId == null ? "" : stu.studentId, "teacher", tch == null ? "Unknown" : tch.name);
     }
     static Map<String, Object> daysOf(int t) {
         var r = new TreeMap<String, Object>();
@@ -108,7 +114,7 @@ public class Main {
             String sid = f.getOrDefault("studentId", "").trim();
             if (!sid.matches("02000\\d{6}")) throw new Err("Student ID must be 11 digits and start with 02000 (example: 02000123456).");
             if (db.users.stream().anyMatch(x -> sid.equals(x.studentId))) throw new Err("That student ID already has an account.");
-            u.studentId = sid; u.dept = dept.isEmpty() ? "ICT" : dept;
+            u.studentId = sid; u.dept = dept.isEmpty() ? "ICT" : dept; u.department = u.dept; // department follows the program chosen at sign-up
         } else u.dept = dept.isEmpty() ? "Faculty" : dept; // teachers pick their department
         // New accounts stay "pending_..." until an admin verifies and approves them (see approveaccount).
         u.role = "pending_" + role;
@@ -126,8 +132,11 @@ public class Main {
     }
     static Object login(Map<String, String> f) {
         String email = f.getOrDefault("email", "").trim().toLowerCase(), h = hash(f.getOrDefault("password", ""));
-        User u = db.users.stream().filter(x -> x.email.equals(email) && x.hash.equals(h)).findFirst()
-                .orElseThrow(() -> new Err("Email or password is incorrect."));
+        User u = db.users.stream().filter(x -> x.email.equals(email) && x.hash.equals(h)).findFirst().orElse(null);
+        if (u == null) { // a demo account that was removed comes back the moment its demo button is used
+            for (String[] d : DEMO) if (d[1].equals(email) && hash(d[2]).equals(h) && db.users.stream().noneMatch(x -> x.email.equals(email))) { u = makeDemo(d); save(); }
+        }
+        if (u == null) throw new Err("Email or password is incorrect.");
         if (pending(u)) throw new Err("Your account is waiting for admin approval.");
         String t = UUID.randomUUID().toString(); sessions.put(t, u);
         return m("token", t, "user", userRow(u));
@@ -164,7 +173,7 @@ public class Main {
                 List<Object> out = new ArrayList<>();
                 for (User t : db.users) if (t.role.equals("teacher")) {
                     var slots = db.slots.stream().filter(s -> s.teacher == t.id && !past(s)).sorted(bySlot).map(Main::slotRow).collect(Collectors.toList());
-                    out.add(m("id", t.id, "name", t.name, "email", t.email, "dept", t.dept, "slots", slots, "days", daysOf(t.id)));
+                    out.add(m("id", t.id, "name", t.name, "email", t.email, "dept", t.dept, "subjects", t.subjects == null ? "" : t.subjects, "everyProgram", t.everyProgram, "slots", slots, "days", daysOf(t.id)));
                 }
                 return out;
             }
@@ -194,7 +203,7 @@ public class Main {
                     s.date = LocalDate.parse(f.get("date")).toString(); s.start = LocalTime.parse(f.get("start")).toString(); s.end = LocalTime.parse(f.get("end")).toString();
                 } catch (Exception e) { throw new Err("Enter a valid date, start time and end time."); }
                 if (s.start.compareTo(s.end) >= 0) throw new Err("End time must be after start time.");
-                if (past(s)) throw new Err("Choose a time in the future.");
+                if (past(s)) throw new Err("That start time has already passed. Tap \"Start now\" or pick a later start.");
                 for (Slot o : db.slots) if (o.teacher == u.id && overlap(o, s)) throw new Err("That overlaps your slot on " + fmt(o) + ".");
                 s.id = id(); s.teacher = u.id; db.slots.add(s); save(); return m("ok", true);
             }
@@ -220,7 +229,8 @@ public class Main {
             }
             case "appts": {
                 Comparator<Appt> c = Comparator.comparing((Appt a) -> sid(a.slot).date).thenComparing(a -> sid(a.slot).start);
-                return db.appts.stream().filter(a -> u.role.equals("admin") || (u.role.equals("student") ? a.student == u.id : sid(a.slot).teacher == u.id))
+                return db.appts.stream().filter(a -> sid(a.slot) != null) // skip appointments whose slot no longer exists
+                        .filter(a -> u.role.equals("admin") || (u.role.equals("student") ? a.student == u.id : sid(a.slot).teacher == u.id))
                         .sorted(c).map(Main::apptRow).collect(Collectors.toList());
             }
             case "act": {
@@ -232,6 +242,12 @@ public class Main {
                         if (!a.status.equals("PENDING")) throw new Err("This request was already answered.");
                         boolean ok = act.equals("approve"); a.status = ok ? "APPROVED" : "DECLINED";
                         note(a.student, u.name + (ok ? " approved" : " declined") + " your consultation on " + fmt(s) + ".");
+                    }
+                    case "complete" -> { // the teacher closes a consultation that has just finished
+                        if (!isT) throw new Err("Only the teacher can mark a consultation as completed.");
+                        if (!a.status.equals("APPROVED")) throw new Err("Only an approved consultation can be completed.");
+                        a.status = "COMPLETED";
+                        note(a.student, u.name + " marked your consultation on " + fmt(s) + " as completed.");
                     }
                     case "cancel" -> {
                         if (!isT && !isS && !u.role.equals("admin")) throw new Err("You cannot cancel this appointment.");
@@ -247,7 +263,7 @@ public class Main {
                         if (n == null || n.teacher != u.id) throw new Err("Pick one of your own slots.");
                         if (taker(n) != null || past(n)) throw new Err("That slot is not available.");
                         if (clash(a.student, n, a)) throw new Err("The student has another appointment at that time.");
-                        a.slot = n.id; a.status = "APPROVED";
+                        a.slot = n.id; a.status = "APPROVED"; a.rescheduled = true;
                         note(a.student, u.name + " moved your consultation from " + fmt(s) + " to " + fmt(n) + ".");
                     }
                     default -> throw new Err("Unknown action.");
@@ -298,6 +314,7 @@ public class Main {
                 need(u, "admin");
                 User t = pendingUser(f);
                 t.role = t.role.substring("pending_".length());
+                t.approvedAt = LocalDateTime.now().toString().substring(0, 16).replace('T', ' ');
                 note(t.id, "Your account was approved. Welcome!");
                 save(); return m("ok", true);
             }
@@ -306,8 +323,39 @@ public class Main {
                 db.users.remove(pendingUser(f)); // also frees the email and student ID
                 save(); return m("ok", true);
             }
+            case "members": { // approved students and teachers, newest approval first
+                need(u, "admin");
+                Comparator<User> newest = Comparator.comparing((User x) -> x.approvedAt == null ? "" : x.approvedAt).thenComparingInt(x -> x.id);
+                return db.users.stream().filter(x -> x.role.equals("student") || x.role.equals("teacher")).sorted(newest.reversed())
+                        .map(x -> { var row = userRow(x); row.put("approvedAt", x.approvedAt == null ? "" : x.approvedAt); return row; }).collect(Collectors.toList());
+            }
+            case "removemember": { // for students who are no longer enrolled and teachers who are no longer employed
+                need(u, "admin");
+                User t = uid(num(f, "id"));
+                if (t == null || !(t.role.equals("student") || t.role.equals("teacher"))) throw new Err("That member no longer exists.");
+                removeMember(t); save(); return m("ok", true);
+            }
             default: throw new Err("Unknown request.");
         }
+    }
+    /** Deletes a member and everything tied to them, and tells the people whose consultations were cancelled. */
+    static void removeMember(User t) {
+        boolean teacher = t.role.equals("teacher");
+        Set<Integer> mine = db.slots.stream().filter(s -> s.teacher == t.id).map(s -> s.id).collect(Collectors.toSet());
+        for (Appt a : new ArrayList<>(db.appts)) {
+            if (!(teacher ? mine.contains(a.slot) : a.student == t.id)) continue;
+            Slot s = sid(a.slot);
+            if (active(a) && s != null) {
+                if (teacher) note(a.student, "Your consultation on " + fmt(s) + " was cancelled because " + t.name + " is no longer with the school.");
+                else note(s.teacher, "The consultation on " + fmt(s) + " was cancelled because " + t.name + " is no longer enrolled.");
+            }
+            db.appts.remove(a);
+        }
+        db.slots.removeIf(s -> s.teacher == t.id);
+        db.days.keySet().removeIf(k -> k.startsWith(t.id + "|"));
+        db.notes.removeIf(n -> n.user == t.id);
+        sessions.values().removeIf(x -> x.id == t.id); // log them out right away
+        db.users.remove(t); // also frees the email and student ID
     }
     static User pendingUser(Map<String, String> f) {
         int id = num(f, "id");
@@ -318,7 +366,8 @@ public class Main {
     // ---------- forgot password ----------
     static class Otp { String code; long sent, expires, windowStart; int tries, count; }
     static final Map<String, Otp> otps = new HashMap<>(); // kept in memory only
-    static String mailUser = "", mailPass = "";
+    static String mailUser = System.getenv().getOrDefault("MAIL_USER", "");
+static String mailPass = System.getenv().getOrDefault("MAIL_PASS", "");
 
     /** Reads mail.properties (gmail=..., apppassword=...) or the GMAIL_USER / GMAIL_APP_PASSWORD variables. */
     static void loadMail() {
@@ -433,31 +482,76 @@ public class Main {
         }
     }
 
+    static final String[][] DEMO = {{"Authorized Admin", "admin@sti.edu", "admin123", "admin", "Administration"},
+            {"John Lloyd Deang", "teacher@sti.edu", "teacher123", "teacher", "Bachelor of Science in Information Technology"},
+            {"Juan Dela Cruz", "student@sti.edu", "student123", "student", "BSIT"}};
+
+    /** Creates one demo account (with its slots). Not saved here: the caller saves. */
+    static User makeDemo(String[] x) {
+        String[][] times = {{"09:00", "10:00"}, {"13:00", "14:00"}, {"15:00", "16:00"}};
+        User u = new User(); u.id = id(); u.name = x[0]; u.email = x[1]; u.hash = hash(x[2]); u.role = x[3]; u.dept = x[4];
+        if (u.role.equals("student")) { u.studentId = "02000123456"; db.roster.putIfAbsent(u.studentId, u.name); }
+        db.users.add(u);
+        if (u.role.equals("teacher")) for (int d = 1; d <= 3; d++) for (String[] tm : times) {
+            Slot s = new Slot(); s.id = id(); s.teacher = u.id; s.date = LocalDate.now().plusDays(d).toString(); s.start = tm[0]; s.end = tm[1]; db.slots.add(s);
+        }
+        if (u.email.equals("teacher@sti.edu")) {
+            db.days.put(u.id + "|" + LocalDate.now().plusDays(2), "COMPLICATED");
+            db.days.put(u.id + "|" + LocalDate.now().plusDays(3), "UNAVAILABLE");
+        }
+        return u;
+    }
+    /** First run only: creates the demo accounts. */
     static void seed() {
         if (!db.users.isEmpty()) return;
-        String[][] us = {{"Registrar Admin", "admin@sti.edu", "admin123", "admin", "Administration"},
-                {"John Lloyd Deang", "teacher@sti.edu", "teacher123", "teacher", "Bachelor of Science in Information Technology"},
-                {"Marc Balingit", "reyes@sti.edu", "teacher123", "teacher", "Bachelor of Science in Business Administration"},
-                {"Juan Dela Cruz", "student@sti.edu", "student123", "student", "BSIT"}};
-        for (String[] x : us) { User u = new User(); u.id = id(); u.name = x[0]; u.email = x[1]; u.hash = hash(x[2]); u.role = x[3]; u.dept = x[4]; db.users.add(u); }
-        int[] teachers = {2, 3}; String[][] times = {{"09:00", "10:00"}, {"13:00", "14:00"}, {"15:00", "16:00"}};
-        for (int t : teachers) for (int d = 1; d <= 3; d++) for (String[] tm : times) {
-            Slot s = new Slot(); s.id = id(); s.teacher = t; s.date = LocalDate.now().plusDays(d).toString(); s.start = tm[0]; s.end = tm[1]; db.slots.add(s);
-        }
-        db.days.put("2|" + LocalDate.now().plusDays(2), "COMPLICATED");
-        db.days.put("2|" + LocalDate.now().plusDays(3), "UNAVAILABLE");
+        for (String[] x : DEMO) makeDemo(x);
         save();
     }
 
     /** Brings older database files up to date and makes sure the demo student has an official ID. */
     static void migrate() {
         if (db.roster == null) db.roster = new TreeMap<>();
+        for (User x : db.users) if (x.role.equals("admin") && x.name.equals("Registrar Admin")) x.name = "Authorized Admin";
         for (User x : db.users) if (x.email.equals("student@sti.edu") && x.studentId == null) { x.studentId = "02000123456"; db.roster.putIfAbsent(x.studentId, x.name); }
+        if (db.seeded == null) db.seeded = new HashSet<>();
+        keepOnlyDeang();
+        db.appts.removeIf(a -> sid(a.slot) == null || uid(a.student) == null || uid(sid(a.slot).teacher) == null); // orphans caused the "went wrong" error
+        panel();
         save();
+    }
+
+    /** The thesis panelists. John Renaund Baybay is the demo teacher (teacher@sti.edu). All passwords: teacher123. */
+    static final String[][] PANEL = {}; // no extra panelists: John Lloyd Deang is the only teacher
+    static void addSlots(User t, int days) {
+        String[][] times = {{"09:00", "10:00"}, {"13:00", "14:00"}, {"15:00", "16:00"}};
+        for (int d = 1; d <= days; d++) for (String[] tm : times) {
+            String date = LocalDate.now().plusDays(d).toString();
+            if (db.slots.stream().anyMatch(s -> s.teacher == t.id && s.date.equals(date) && s.start.equals(tm[0]))) continue;
+            Slot s = new Slot(); s.id = id(); s.teacher = t.id; s.date = date; s.start = tm[0]; s.end = tm[1]; db.slots.add(s);
+        }
+    }
+    /** Adds the panelist accounts once, and gives a panelist new slots if every slot has passed. */
+    static void panel() {
+        if (db.seeded == null) db.seeded = new HashSet<>();
+        for (User t : db.users) if (t.role.equals("teacher")) { // give a teacher new slots if every slot has passed
+            boolean future = db.slots.stream().anyMatch(s -> s.teacher == t.id && !past(s));
+            if (!future) addSlots(t, 14);
+        }
+    }
+
+    /** One time: John Lloyd Deang stays as the only teacher; every other teacher and everything tied to them is removed. */
+    static void keepOnlyDeang() {
+        if (!db.seeded.add("only-deang")) return;
+        User keep = db.users.stream().filter(x -> x.role.equals("teacher") && x.name.toLowerCase().contains("deang")).findFirst().orElse(null);
+        if (keep == null) keep = db.users.stream().filter(x -> x.role.equals("teacher") && x.email.equals("teacher@sti.edu")).findFirst().orElse(null);
+        if (keep == null) keep = makeDemo(DEMO[1]);
+        if (!keep.name.toLowerCase().contains("deang")) keep.name = "John Lloyd Deang";
+        for (User t : new ArrayList<>(db.users)) if (t.role.equals("teacher") && t != keep) removeMember(t);
     }
 
     public static void main(String[] args) throws Exception {
         if (Files.exists(FILE)) try (var i = new ObjectInputStream(Files.newInputStream(FILE))) { db = (Db) i.readObject(); } catch (Exception e) { System.out.println("Starting with a fresh database."); }
+        if (db.roster == null) db.roster = new TreeMap<>();
         seed(); migrate(); loadMail();
         if (mailUser.isEmpty() || mailPass.isEmpty()) System.out.println("Forgot password is off: fill in mail.properties to turn it on.");
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));

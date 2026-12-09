@@ -119,10 +119,12 @@ dialog::backdrop{background:#0B254599}
 .l-hero h1 em{font-style:normal;color:var(--sun)}
 .l-hero p{margin:0;color:#C5D2EA;font-size:1.125rem;max-width:46ch}
 .l-hero{margin-top:auto}
-.l-steps{margin-top:clamp(14px,2.5vh,28px)!important;margin-bottom:auto!important;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:0;list-style:none;max-width:560px}
-.l-steps li{background:#ffffff0a;border:1px solid #ffffff1f;border-radius:14px;padding:14px;font-size:.88rem;color:#C5D2EA;line-height:1.35}
-.l-steps b{display:flex;align-items:center;gap:8px;color:#fff;font-size:.95rem;margin-bottom:4px}
-.l-steps b span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--sun);color:#0B2545;font-size:.8rem}
+.l-steps{margin-top:clamp(14px,2.5vh,28px)!important;margin-bottom:auto!important;display:flex;flex-direction:column;margin:0;padding:0;list-style:none;max-width:460px}
+.l-steps li{position:relative;padding:0 0 26px 52px;font-size:.95rem;color:#C5D2EA;line-height:1.45}
+.l-steps li:last-child{padding-bottom:0}
+.l-steps li:not(:last-child)::before{content:'';position:absolute;left:17px;top:40px;bottom:6px;width:2px;border-radius:2px;background:linear-gradient(var(--sun),#ffffff2e)}
+.l-steps b{display:block;color:#fff;font-size:1.1rem;margin-bottom:2px;padding-top:5px}
+.l-steps b span{position:absolute;left:0;top:0;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sun);color:#0B2545;font-size:.95rem;box-shadow:0 0 0 5px #FFC72C26}
 .l-prev{background:#ffffff0d;border:1px solid #ffffff22;border-radius:16px;padding:16px 18px;max-width:560px;backdrop-filter:blur(6px)}
 .l-prev .ph{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mute);margin-bottom:10px;gap:8px}
 .l-prev .ph strong{color:#fff;font-size:.9rem}
@@ -155,7 +157,7 @@ dialog::backdrop{background:#0B254599}
 .l-demo button small{display:block;font-weight:500;color:var(--mute);font-size:.72rem}
 .l-foot{font-size:.78rem;color:#7F90B0;margin-top:14px;text-align:center}
 @media(max-width:900px){.l-left{position:static!important;min-height:0;align-self:auto}.land{grid-template-columns:1fr;gap:28px;padding:22px 18px 36px}.l-card{order:-1;max-width:none}.l-left{gap:22px}.l-prev{display:none}}
-@media(max-width:520px){.l-steps{grid-template-columns:1fr}.l-hero h1{font-size:2.4rem}}
+@media(max-width:520px){.l-hero h1{font-size:2.4rem}}
 @media(prefers-reduced-motion:no-preference){.l-left>*,.l-card{animation:rise .5s ease-out both}.l-left>*:nth-child(2){animation-delay:.08s}.l-left>*:nth-child(3){animation-delay:.16s}.l-card{animation-delay:.12s}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
 /* sidebar brand tidy */
 aside .brand{font-size:.9rem;align-items:center}aside .logo{width:38px;height:38px}
@@ -173,6 +175,7 @@ aside .brand{font-size:.9rem;align-items:center}aside .logo{width:38px;height:38
 .h3{font-size:1.2rem;margin:0 0 14px}
 .tg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 8px 14px 0}
 .tg button{border:0;background:none;color:var(--mute);padding:8px 16px;border-radius:9px;cursor:pointer;font-weight:600}
+.tg.one{display:flex;max-width:100%;box-sizing:border-box;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}.tg.one button{flex:none;white-space:nowrap;padding:8px 11px;font-size:.9rem}
 .tg button.on{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .bigempty{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:52px 20px;text-align:center;color:var(--mute)}
 .bigempty .ei{font-size:2.2rem;margin-bottom:8px}
@@ -242,7 +245,7 @@ main:has(.avail){max-width:none;width:100%;box-sizing:border-box;padding:12px}
 .pwbox input{width:100%;box-sizing:border-box;padding-right:52px!important}
 .pwbox .eye{display:flex;align-items:center;justify-content:center}
 .pwbox input::-ms-reveal{display:none}
-.tag.COMPLETED{color:var(--blue);border-color:var(--blue)}.tag.CANCELLED{color:var(--bad);border-color:var(--bad)}
+.tag.COMPLETED{color:var(--blue);border-color:var(--blue)}.tag.RESCHEDULED{color:var(--warn);border-color:var(--warn);margin-right:6px}.tag.CANCELLED{color:var(--bad);border-color:var(--bad)}
 .navg{margin:12px 12px 2px;color:#8FA3C7;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em}
 .nav .nl{display:flex;align-items:center;gap:12px}
 aside{overflow-y:auto}
@@ -283,7 +286,7 @@ aside button.who:hover{background:#ffffff1c;border-color:var(--sun)}
 :root.light .land{--card:#fff;--ink:#14213D;--mute:#5B6780;--line:#D5DDEA;--blue:#0057A8;background:linear-gradient(135deg,#EAF1FB,#F6F8FC 60%,#FFF6DC);color:var(--ink)}
 :root.light .land::before{background:repeating-radial-gradient(circle at 0% 100%,transparent 0 70px,#0B254514 70px 71px)}
 :root.light .l-brand,:root.light .l-hero h1,:root.light .l-steps b{color:#0B2545}
-:root.light .l-steps li{background:#fff;border-color:var(--line);color:var(--mute)}
+:root.light .l-steps li{color:var(--mute)}:root.light .l-steps li:not(:last-child)::before{background:linear-gradient(var(--sun),var(--line))}
 :root.light .l-card{background:#fff;border-color:var(--line);border-top-color:var(--sun);color:var(--ink);box-shadow:0 24px 60px #0B254522}
 :root.light .l-card label{color:var(--ink)}
 :root.light .l-card .seg,:root.light .l-card input,:root.light .l-card select,:root.light .l-demo button{background:#F3F6FB;color:var(--ink)}
@@ -409,8 +412,7 @@ function seedLocalDb() {
   const nextId = () => db.seq++;
   const seedUsers = [
     ['Authorized Admin', 'admin@sti.edu', 'admin123', 'admin', 'Administration', ''],
-    ['John Lloyd Deang', 'teacher@sti.edu', 'teacher123', 'teacher', 'Bachelor of Science in Information Technology', ''],
-    ['Marc Balingit', 'reyes@sti.edu', 'teacher123', 'teacher', 'Bachelor of Science in Business Administration', ''],
+    ['John Lloyd Deang', 'teacher@sti.edu', 'teacher123', 'teacher', 'Bachelor of Science in Information Technology', ''], 
     ['Juan Dela Cruz', 'student@sti.edu', 'student123', 'student', 'BSIT', '02000123456']
   ];
   for (const [name, email, pw, role, dept, studentId] of seedUsers) {
@@ -431,15 +433,72 @@ function seedLocalDb() {
   return db;
 }
 
+// A removed demo account comes back the moment its demo button is used.
+function ensureDemoUser(db, email, password) {
+  const spec = [
+    ['Authorized Admin', 'admin@sti.edu', 'admin123', 'admin', 'Administration', ''],
+    ['John Lloyd Deang', 'teacher@sti.edu', 'teacher123', 'teacher', 'Bachelor of Science in Information Technology', ''],
+    ['Juan Dela Cruz', 'student@sti.edu', 'student123', 'student', 'BSIT', '02000123456']
+  ];
+  const s = spec.find(x => x[1] === email && x[2] === password);
+  if (!s || db.users.some(u => u.email === email)) return null;
+  const [name, , pw, role, dept, studentId] = s;
+  const u = { id: db.seq++, name, email, hash: fastHash(pw), role, dept, studentId };
+  db.users.push(u);
+  db.roster = db.roster || {};
+  if (studentId && db.roster[studentId] === undefined) db.roster[studentId] = name;
+  if (role === 'teacher') for (let d = 1; d <= 3; d++) for (const [start, end] of [['09:00', '10:00'], ['13:00', '14:00'], ['15:00', '16:00']]) db.slots.push({ id: db.seq++, teacher: u.id, date: addDaysStr(new Date(), d), start, end });
+  if (email === 'teacher@sti.edu') { db.days[u.id + '|' + addDaysStr(new Date(), 2)] = 'COMPLICATED'; db.days[u.id + '|' + addDaysStr(new Date(), 3)] = 'UNAVAILABLE'; }
+  return u;
+}
+
+// The thesis panelists (all passwords: teacher123). John Renaund Baybay is the demo teacher.
+// Kristopher Rose Holgado: Human-Computer Interaction is an IT subject, so he is filed under BSIT. Principles of
+// Communication is taken by every program, so he is also open to all programs (everyProgram) and his subjects are listed.
+function ensurePanel(db) {
+  db.seeded = db.seeded || [];
+  let changed = false;
+  const times = [['09:00', '10:00'], ['13:00', '14:00'], ['15:00', '16:00']];
+  const addSlots = (t, days) => {
+    for (let d = 1; d <= days; d++) for (const [start, end] of times) {
+      const date = addDaysStr(new Date(), d);
+      if (!db.slots.some(s => s.teacher === t.id && s.date === date && s.start === start)) { db.slots.push({ id: db.seq++, teacher: t.id, date, start, end }); changed = true; }
+    }
+  };
+  // One time: John Lloyd Deang stays as the only teacher; every other teacher and everything tied to them is removed.
+  if (!db.seeded.includes('only-deang')) {
+    db.seeded.push('only-deang'); changed = true;
+    let keep = db.users.find(u => u.role === 'teacher' && /deang/i.test(u.name))
+      || db.users.find(u => u.role === 'teacher' && u.email === 'teacher@sti.edu');
+    if (!keep) keep = ensureDemoUser(db, 'teacher@sti.edu', 'teacher123');
+    if (keep && !/deang/i.test(keep.name)) keep.name = 'John Lloyd Deang';
+    const gone = new Set(db.users.filter(u => u.role === 'teacher' && u !== keep).map(u => u.id));
+    const goneSlots = new Set(db.slots.filter(s => gone.has(s.teacher)).map(s => s.id));
+    db.appts = db.appts.filter(a => !goneSlots.has(a.slot));
+    db.slots = db.slots.filter(s => !gone.has(s.teacher));
+    Object.keys(db.days || {}).forEach(k => { if (gone.has(Number(k.split('|')[0]))) delete db.days[k]; });
+    db.notes = (db.notes || []).filter(n => !gone.has(n.user));
+    Object.keys(db.sessions || {}).forEach(k => { if (gone.has(db.sessions[k])) delete db.sessions[k]; });
+    db.users = db.users.filter(u => !gone.has(u.id));
+  }
+  for (const t of db.users.filter(u => u.role === 'teacher')) {
+    const future = db.slots.some(s => s.teacher === t.id && new Date(`${s.date}T${s.start}:00`) > new Date());
+    if (!future) addSlots(t, 14);
+  }
+  return changed;
+}
+
 function getDb() {
   try {
     const raw = localStorage.getItem(DB_KEY);
     if (!raw) {
       const seeded = seedLocalDb();
+      ensurePanel(seeded);
       localStorage.setItem(DB_KEY, JSON.stringify(seeded));
       return seeded;
     }
     const saved = JSON.parse(raw);
+    if (ensurePanel(saved)) localStorage.setItem(DB_KEY, JSON.stringify(saved));
     let renamed = false;
     for (const u of saved.users || []) if (u.role === 'admin' && u.name === 'Registrar Admin') { u.name = 'Authorized Admin'; renamed = true; }
     if (renamed) localStorage.setItem(DB_KEY, JSON.stringify(saved));
@@ -506,7 +565,7 @@ async function localApi(route, f = {}) {
   const uid = id => db.users.find(x => x.id === Number(id)) || null;
   const sid = id => db.slots.find(x => x.id === Number(id)) || null;
   const active = a => a.status === 'PENDING' || a.status === 'APPROVED';
-  const taker = s => db.appts.find(a => a.slot === s.id && active(a)) || null;
+  const taker = s => db.appts.find(a => a.slot === s.id && (active(a) || a.status === 'COMPLETED')) || null;
   const past = s => new Date(`${s.date}T${s.start}:00`) < new Date();
   const overlap = (a, b) => a.date === b.date && a.start < b.end && b.start < a.end;
   const clash = (studentId, s, exceptId = null) => db.appts.some(a => {
@@ -523,7 +582,7 @@ async function localApi(route, f = {}) {
     db.notes.push({ id: nextId(), user, msg, time, read: false });
   };
   const userRow = u => ({
-    id: u.id, name: u.name, email: u.email, role: u.role, dept: u.dept, studentId: u.studentId || '', department: u.department || '', username: u.username || '', photo: u.photo || ''
+    id: u.id, name: u.name, email: u.email, role: u.role, dept: u.dept, studentId: u.studentId || '', department: u.department || (u.role === 'student' ? u.dept : '') || '', username: u.username || '', photo: u.photo || ''
   });
   const slotRow = s => ({
     id: s.id, date: s.date, start: s.start, end: s.end, taken: Boolean(taker(s)), past: past(s)
@@ -540,8 +599,8 @@ async function localApi(route, f = {}) {
     const stu = uid(a.student) || { name: 'Unknown', dept: '', studentId: '' };
     const tch = uid(s.teacher) || { name: 'Unknown' };
     return {
-      id: a.id, status: a.status, topic: a.topic, date: s.date, start: s.start, end: s.end,
-      student: stu.name, studentDept: stu.dept, studentDepartment: stu.department || '', studentId: stu.studentId || '', teacher: tch.name
+      id: a.id, status: a.status, rescheduled: Boolean(a.rescheduled), topic: a.topic, date: s.date, start: s.start, end: s.end,
+      student: stu.name, studentDept: stu.dept, studentDepartment: stu.department || stu.dept || '', studentId: stu.studentId || '', teacher: tch.name
     };
   };
 
@@ -567,6 +626,7 @@ async function localApi(route, f = {}) {
       }
       u.studentId = studentId;
       u.dept = dept || 'ICT';
+      u.department = u.dept; // department follows the program chosen at sign-up
     } else {
       u.dept = dept || 'Faculty';
     }
@@ -579,7 +639,8 @@ async function localApi(route, f = {}) {
   if (route === 'login') {
     const email = String(f.email || '').trim().toLowerCase();
     const h = fastHash(f.password || '');
-    const u = db.users.find(x => x.email === email && x.hash === h);
+    let u = db.users.find(x => x.email === email && x.hash === h);
+    if (!u) u = ensureDemoUser(db, email, String(f.password || ''));
     if (!u) throw new Error('Email or password is incorrect.');
     if (u.role.startsWith('pending_')) throw new Error('Your account is waiting for admin approval.');
     const token = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random();
@@ -620,7 +681,7 @@ async function localApi(route, f = {}) {
     }
     case 'teachers':
       return db.users.filter(t => t.role === 'teacher').map(t => ({
-        id: t.id, name: t.name, email: t.email, dept: t.dept,
+        id: t.id, name: t.name, email: t.email, dept: t.dept, subjects: t.subjects || '', everyProgram: Boolean(t.everyProgram),
         slots: db.slots.filter(s => s.teacher === t.id && !past(s)).sort(bySlot).map(slotRow),
         days: daysOf(t.id)
       }));
@@ -657,7 +718,7 @@ async function localApi(route, f = {}) {
       if (!f.date || !f.start || !f.end) throw new Error('Enter a valid date, start time and end time.');
       if (f.start >= f.end) throw new Error('End time must be after start time.');
       const s = { id: nextId(), teacher: meUser.id, date: f.date, start: f.start, end: f.end };
-      if (past(s)) throw new Error('Choose a time in the future.');
+      if (past(s)) throw new Error('That start time has already passed. Tap "Start now" or pick a later start.');
       const dup = db.slots.find(o => o.teacher === meUser.id && overlap(o, s));
       if (dup) throw new Error(`That overlaps your slot on ${fmt(dup)}.`);
       db.slots.push(s);
@@ -708,6 +769,11 @@ async function localApi(route, f = {}) {
         const ok = f.action === 'approve';
         a.status = ok ? 'APPROVED' : 'DECLINED';
         addNote(a.student, `${meUser.name} ${ok ? 'approved' : 'declined'} your consultation on ${fmt(s)}.`);
+      } else if (f.action === 'complete') {
+        if (!isT) throw new Error('Only the teacher can mark a consultation as completed.');
+        if (a.status !== 'APPROVED') throw new Error('Only an approved consultation can be completed.');
+        a.status = 'COMPLETED';
+        addNote(a.student, `${meUser.name} marked your consultation on ${fmt(s)} as completed.`);
       } else if (f.action === 'cancel') {
         if (!isT && !isS && meUser.role !== 'admin') throw new Error('You cannot cancel this appointment.');
         if (!active(a)) throw new Error('This appointment is already closed.');
@@ -725,6 +791,7 @@ async function localApi(route, f = {}) {
         if (clash(a.student, n, a.id)) throw new Error('The student has another appointment at that time.');
         a.slot = n.id;
         a.status = 'APPROVED';
+        a.rescheduled = true;
         addNote(a.student, `${meUser.name} moved your consultation from ${fmt(s)} to ${fmt(n)}.`);
       } else {
         throw new Error('Unknown action.');
@@ -862,7 +929,7 @@ function authView(mode='login'){
   <p class="hint">New accounts must be approved by an admin before you can log in.</p>
   <div id="tdf" style="display:none"><label for="tdept">Department</label><select id="tdept">${TDEPTS.map(x=>`<option>${x}</option>`).join('')}</select></div>
   <div id="stuf"><label for="sid">Student ID</label><input id="sid" inputmode="numeric" maxlength="11" pattern="02000[0-9]{6}" placeholder="02000XXXXXX" title="11 digits, starting with 02000" required>
-  <label for="dept">Program</label><input type="hidden" id="dept"><button type="button" id="pbtn" aria-haspopup="dialog">Select your program</button><dialog id="pdlg" aria-labelledby="ptitle"><div class="phead"><div><h3 id="ptitle">Choose your program</h3><small>STI College Alabang</small></div><button type="button" id="pclose" aria-label="Close">&times;</button></div><div class="pfind"><input type="search" id="pq" placeholder="Search by name or code" aria-label="Search programs" autocomplete="off" autofocus></div><div class="plist"><section class="psec"><div class="pgroup">College</div><button type="button" class="popt" data-v="Bachelor of Science in Business Administration (BSBA)" aria-pressed="false"><b>BSBA</b><span>Bachelor of Science in Business Administration</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Computer Science (BSCS)" aria-pressed="false"><b>BSCS</b><span>Bachelor of Science in Computer Science</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Hospitality Management (BSHM)" aria-pressed="false"><b>BSHM</b><span>Bachelor of Science in Hospitality Management</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Information Technology (BSIT)" aria-pressed="false"><b>BSIT</b><span>Bachelor of Science in Information Technology</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Tourism Management (BSTM)" aria-pressed="false"><b>BSTM</b><span>Bachelor of Science in Tourism Management</span><i></i></button></section><section class="psec"><div class="pgroup">Senior High School</div><button type="button" class="popt" data-v="Arts, Social Sciences, and Humanities (ASSH)" aria-pressed="false"><b>ASSH</b><span>Arts, Social Sciences, and Humanities</span><i></i></button><button type="button" class="popt" data-v="Business and Entrepreneurship (B&amp;E)" aria-pressed="false"><b>B&amp;E</b><span>Business and Entrepreneurship</span><i></i></button><button type="button" class="popt" data-v="Hospitality and Tourism - Culinary Arts (HTCUA)" aria-pressed="false"><b>HTCUA</b><span>Hospitality and Tourism - Culinary Arts</span><i></i></button><button type="button" class="popt" data-v="Hospitality and Tourism - Tourism Operations (HTTO)" aria-pressed="false"><b>HTTO</b><span>Hospitality and Tourism - Tourism Operations</span><i></i></button><button type="button" class="popt" data-v="ICT Support and Computer Programming Technologies (ICT-SCPT)" aria-pressed="false"><b>ICT-SCPT</b><span>ICT Support and Computer Programming Technologies</span><i></i></button></section><p id="pnone" hidden>No program matches your search.</p></div></dialog></div>`:''}
+  <label for="dept">Program</label><input type="hidden" id="dept"><button type="button" id="pbtn" aria-haspopup="dialog">Select your program</button><dialog id="pdlg" aria-labelledby="ptitle"><div class="phead"><div><h3 id="ptitle">Choose your program</h3><small>STI College Alabang</small></div><button type="button" id="pclose" aria-label="Close">&times;</button></div><div class="pfind"><input type="search" id="pq" placeholder="Search by name or code" aria-label="Search programs" autocomplete="off" autofocus></div><div class="plist"><section class="psec"><button type="button" class="popt" data-v="Bachelor of Science in Business Administration (BSBA)" aria-pressed="false"><b>BSBA</b><span>Bachelor of Science in Business Administration</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Computer Science (BSCS)" aria-pressed="false"><b>BSCS</b><span>Bachelor of Science in Computer Science</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Hospitality Management (BSHM)" aria-pressed="false"><b>BSHM</b><span>Bachelor of Science in Hospitality Management</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Information Technology (BSIT)" aria-pressed="false"><b>BSIT</b><span>Bachelor of Science in Information Technology</span><i></i></button><button type="button" class="popt" data-v="Bachelor of Science in Tourism Management (BSTM)" aria-pressed="false"><b>BSTM</b><span>Bachelor of Science in Tourism Management</span><i></i></button><button type="button" class="popt" data-v="Arts, Social Sciences, and Humanities (ASSH)" aria-pressed="false"><b>ASSH</b><span>Arts, Social Sciences, and Humanities</span><i></i></button><button type="button" class="popt" data-v="Business and Entrepreneurship (B&amp;E)" aria-pressed="false"><b>B&amp;E</b><span>Business and Entrepreneurship</span><i></i></button><button type="button" class="popt" data-v="Hospitality and Tourism - Culinary Arts (HTCUA)" aria-pressed="false"><b>HTCUA</b><span>Hospitality and Tourism - Culinary Arts</span><i></i></button><button type="button" class="popt" data-v="Hospitality and Tourism - Tourism Operations (HTTO)" aria-pressed="false"><b>HTTO</b><span>Hospitality and Tourism - Tourism Operations</span><i></i></button><button type="button" class="popt" data-v="ICT Support and Computer Programming Technologies (ICT-SCPT)" aria-pressed="false"><b>ICT-SCPT</b><span>ICT Support and Computer Programming Technologies</span><i></i></button></section><p id="pnone" hidden>No program matches your search.</p></div></dialog></div>`:''}
   <label for="email">Email</label><input id="email" type="email" autocomplete="${reg?'username':'off'}" required>
   <label for="pw">Password</label><div class="pwbox"><input id="pw" type="password" autocomplete="new-password" required minlength="${reg?6:1}">${EYEBTN}</div>
   ${reg?'':'<button type="button" class="forgot" id="forgot">Forgot password?</button>'}
@@ -936,9 +1003,9 @@ function logout(silent){tok=null;me=null;SCAL=null;localStorage.removeItem('sti_
 /* ---------- shell ---------- */
 const TABS={student:[['home','Dashboard'],['find','Book a consultation'],['mine','My appointments'],['history','History'],['notes','Notifications']],
   teacher:[['home','Dashboard'],['slots','My availability'],['reqs','Appointment requests'],['history','History'],['notes','Notifications']],
-  admin:[['home','Dashboard'],['all','All appointments'],['history','History'],['approvals','Account approvals'],['members','Members'],['faculty','Teachers']]};
-const NAVG=[['Overview',['home']],['Consultations',['find','slots','reqs','mine','all','history']],['Manage',['approvals','members','faculty','roster']],['Updates',['notes']]];
-const ICONS={home:'M3 11l9-8 9 8M5 10v10h14V10',find:'M12 5v14M5 12h14',slots:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',reqs:'M4 4h16v16H4zM4 14h5l1 3h4l1-3h5',mine:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',all:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',history:'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v5l3 2',approvals:'M3 5h18v14H3zM7.5 10.5a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0M6.4 16c.5-1.3 1.5-2 2.9-2s2.4.7 2.9 2M14.5 10h3.5M14.5 14h2.5',members:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.3 2.9-5 6.5-5s6.5 1.7 6.5 5M16 4.3a3.5 3.5 0 0 1 0 6.6M18 15.3c2.2.5 3.5 2 3.5 4.7',faculty:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6',roster:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',notes:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4'};
+  admin:[['home','Dashboard'],['all','All appointments'],['history','History'],['approvals','Account approvals'],['members','Manage accounts'],['students','Students'],['faculty','Teachers']]};
+const NAVG=[['Overview',['home']],['Consultations',['find','slots','reqs','mine','all','history']],['Manage',['approvals','members','roster']],['Directory',['students','faculty']],['Updates',['notes']]];
+const ICONS={home:'M3 11l9-8 9 8M5 10v10h14V10',find:'M12 5v14M5 12h14',slots:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',reqs:'M4 4h16v16H4zM4 14h5l1 3h4l1-3h5',mine:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',all:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',history:'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v5l3 2',approvals:'M3 5h18v14H3zM7.5 10.5a1.8 1.8 0 1 0 3.6 0 1.8 1.8 0 1 0-3.6 0M6.4 16c.5-1.3 1.5-2 2.9-2s2.4.7 2.9 2M14.5 10h3.5M14.5 14h2.5',members:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.3 2.9-5 6.5-5s6.5 1.7 6.5 5M16 4.3a3.5 3.5 0 0 1 0 6.6M18 15.3c2.2.5 3.5 2 3.5 4.7',faculty:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6',students:'M2 9l10-5 10 5-10 5zM6 11.5v4.5c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6',roster:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',notes:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4'};
 const navIcon=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 // Dark mode: follows the device until the user flips the switch, then remembers the choice.
 const darkRules=[...document.styleSheets].flatMap(s=>{try{return[...s.cssRules]}catch{return[]}}).filter(r=>r.media&&r.media.mediaText.includes('prefers-color-scheme: dark'));
@@ -1010,11 +1077,12 @@ function apptCard(a){
   const open=!completed&&(a.status==='PENDING'||a.status==='APPROVED');let b='';
   if(me.role==='teacher'){
     if(a.status==='PENDING')b+=`<button class="btn sm" data-a="approve">Approve</button><button class="btn sm line" data-a="decline">Decline</button>`;
+    if(a.status==='APPROVED'&&!completed&&new Date(a.date+'T'+a.start)<=new Date())b+=`<button class="btn sm" data-a="complete">Mark completed</button>`;
     if(open)b+=`<button class="btn sm line" data-a="reschedule">Reschedule</button>`;
   }
   if(open)b+=`<button class="btn sm bad" data-a="cancel">Cancel</button>`;
-  return `<div class="card" data-id="${a.id}"><div class="row"><span class="when">${dstr(a.date)}, ${range(a)}</span><span class="tag ${status}">${status.charAt(0)+status.slice(1).toLowerCase()}</span></div>
-  <div>${me.role==='student'?'With '+esc(a.teacher):esc(a.student)+' ('+esc(short(a.studentDept))+(a.studentDepartment?' / '+esc(a.studentDepartment):'')+(a.studentId?' / ID '+esc(a.studentId):'')+')'}${me.role==='admin'?' with '+esc(a.teacher):''}</div>
+  return `<div class="card" data-id="${a.id}"><div class="row"><span class="when">${dstr(a.date)}, ${range(a)}</span><span>${a.rescheduled&&open?'<span class="tag RESCHEDULED">Rescheduled</span>':''}<span class="tag ${status}">${status.charAt(0)+status.slice(1).toLowerCase()}</span></span></div>
+  <div>${me.role==='student'?'With '+esc(a.teacher):esc(a.student)+' ('+esc(short(a.studentDept))+' / '+esc(deptName(a.studentDept))+(a.studentId?' / ID '+esc(a.studentId):'')+')'}${me.role==='admin'?' with '+esc(a.teacher):''}</div>
   <div class="mute">Topic: ${esc(a.topic)}</div><div class="acts">${b}</div></div>`;
 }
 function wireActs(){
@@ -1026,18 +1094,22 @@ function wireActs(){
       ask('Move to a new time',`<label for="ns">Choose one of your free slots</label><select id="ns">${free.map(s=>`<option value="${s.id}">${dstr(s.date)}, ${range(s)}</option>`).join('')}</select>`,'Reschedule',
         async()=>{await api('act',{id,action:'reschedule',slot:$('#ns').value});toast('Rescheduled. The student was notified.')});
     });
-    const msg={approve:'Approved.',decline:'Declined.',cancel:'Appointment cancelled.'}[act];
+    const msg={approve:'Approved.',decline:'Declined.',complete:'Marked as completed. The student was notified.',cancel:'Appointment cancelled.'}[act];
     run(async()=>{if(act==='cancel'&&!confirm('Cancel this appointment?'))return;await api('act',{id,action:act});toast(msg);await shell()});
   });
 }
-const isDone=a=>a.status==='APPROVED'&&new Date(a.date+'T'+a.end)<new Date();
+// Done = the teacher marked it completed, or it was approved and its end time has passed (automatic).
+const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const soon=()=>{const d=new Date();d.setSeconds(0,0);return new Date(d.getTime()+120000)}; // a start time that is still in the future when the teacher presses Add
+const isDone=a=>a.status==='COMPLETED'||(a.status==='APPROVED'&&new Date(a.date+'T'+a.end)<new Date());
 const list=(a,e)=>a.length?a.map(apptCard).join(''):`<div class="empty">${e}</div>`;
 
 /* ---------- views ---------- */
-const DEPTS=['Bachelor of Science in Information Technology','Bachelor of Science in Computer Science','Bachelor of Science in Business Administration','Bachelor of Science in Accountancy','Bachelor of Science in Hospitality Management','Bachelor of Science in Tourism Management','Senior High School'];
-const DALIAS={'information technology':DEPTS[0],'bsit':DEPTS[0],'it':DEPTS[0],'ict':DEPTS[0],'computer science':DEPTS[1],'bscs':DEPTS[1],'business management':DEPTS[2],'business administration':DEPTS[2],'bsba':DEPTS[2],'accountancy':DEPTS[3],'hospitality management':DEPTS[4],'tourism management':DEPTS[5],'shs':DEPTS[6]};
-const deptName=d=>DALIAS[String(d||'').trim().toLowerCase()]||String(d||'').trim()||'Other';
-let SCAL=null,HOME=null,HIST='all';
+const DEPTS=['Bachelor of Science in Information Technology','Bachelor of Science in Computer Science','Bachelor of Science in Business Administration','Bachelor of Science in Accountancy','Bachelor of Science in Hospitality Management','Bachelor of Science in Tourism Management','Arts, Social Sciences, and Humanities','Business and Entrepreneurship','Hospitality and Tourism - Culinary Arts','Hospitality and Tourism - Tourism Operations','ICT Support and Computer Programming Technologies'];
+const DALIAS={'information technology':DEPTS[0],'bsit':DEPTS[0],'it':DEPTS[0],'ict':DEPTS[0],'computer science':DEPTS[1],'bscs':DEPTS[1],'business management':DEPTS[2],'business administration':DEPTS[2],'bsba':DEPTS[2],'accountancy':DEPTS[3],'hospitality management':DEPTS[4],'tourism management':DEPTS[5],'assh':DEPTS[6],'b&e':DEPTS[7],'htcua':DEPTS[8],'htto':DEPTS[9],'ict-scpt':DEPTS[10]};
+// Same program, different spellings ("BSIT", "Information Technology", "... (BSIT)") all land in one group.
+const deptName=d=>{const raw=String(d||'').trim();if(!raw)return'Other';const base=raw.replace(/\s*\([^()]*\)\s*$/,'').trim(),k=base.toLowerCase();return DALIAS[k]||DALIAS[k.replace(/^bachelor of science in /,'')]||DEPTS.find(x=>x.toLowerCase()===k)||base};
+let SCAL=null,HOME=null,HIST='all',REQF='all';
 const ANY=['All Programs','No specific program']; // these teachers show under every department
 const TDEPTS=[...DEPTS,...ANY]; // listed last so it is never picked by accident
 // "Bachelor of Science in Information Technology (BSIT)" -> "BSIT"
@@ -1048,7 +1120,7 @@ const VIEWS={
     const a=await api('appts'),now=new Date(),pad=n=>String(n).padStart(2,'0');
     if(!HOME)HOME={view:'timeline',range:'month',y:now.getFullYear(),m:now.getMonth(),sel:null};
     const end=x=>new Date(x.date+'T'+x.end);
-    const done=a.filter(x=>x.status==='APPROVED'&&end(x)<now).length;
+    const done=a.filter(isDone).length;
     const up=a.filter(x=>(x.status==='PENDING'||x.status==='APPROVED')&&end(x)>=now).sort((p,q)=>(p.date+p.start).localeCompare(q.date+q.start));
     const pend=a.filter(x=>x.status==='PENDING').length,appr=a.filter(x=>x.status==='APPROVED'&&end(x)>=now).length;
     const inRange=x=>{const d=new Date(x.date+'T00:00');if(HOME.range==='all')return true;
@@ -1077,7 +1149,6 @@ const VIEWS={
       }
       $('#main').innerHTML=`<h2 class="greet">Good Day, ${esc(me.username||me.name.split(' ')[0])}!</h2>
       <div class="hsub"><span class="pill">${esc(short(me.dept)||'Student')}</span><span>${a.length} consultation${a.length===1?'':'s'} · ${done} completed</span></div>
-      ${me.role==='student'?`<div class="mydept"><label for="mydep">My department</label><select id="mydep"><option value="" disabled hidden ${me.department?'':'selected'}>Select your department</option>${DEPTS.map(d=>`<option ${me.department===d?'selected':''}>${d}</option>`).join('')}</select></div>`:''}
       <button class="btn sun full" id="newc">${goLabel}</button>
       <div class="hstats">${S.map(x=>`<div class="hst"><div class="ic" style="background:${x[1]}">${x[0]}</div><div><b>${x[2]}</b><small>${x[3]}</small></div></div>`).join('')}</div>
       <h3 class="h3">Upcoming Consultations</h3>
@@ -1085,7 +1156,6 @@ const VIEWS={
       ${HOME.view==='timeline'?`<div class="tg">${[['week','Week'],['month','Month'],['all','All']].map(([k,l])=>`<button data-hr="${k}" class="${HOME.range===k?'on':''}">${l}</button>`).join('')}</div>`:''}
       ${body}`;
       $('#newc').onclick=()=>{tab=goTab;run(shell)};
-      if($('#mydep'))$('#mydep').onchange=e=>run(async()=>{me=await api('setdepartment',{department:e.target.value});toast('Department saved.')});
       document.querySelectorAll('[data-hv]').forEach(b=>b.onclick=()=>{HOME.view=b.dataset.hv;draw()});
       document.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{HOME.range=b.dataset.hr;draw()});
       document.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{HOME.m+=+b.dataset.hp;HOME.sel=null;if(HOME.m<0){HOME.m=11;HOME.y--}if(HOME.m>11){HOME.m=0;HOME.y++}draw()});
@@ -1099,7 +1169,7 @@ const VIEWS={
     const iso=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
     const today=iso(now.getFullYear(),now.getMonth(),now.getDate());
     ts.forEach(t=>st[t.id]={y:now.getFullYear(),m:now.getMonth(),sel:null});
-    let dsel='ALL',q='',pick=null;
+    let dsel=me.role==='student'&&me.dept?deptName(me.dept):'ALL',q='',pick=null; // student's program is the default filter
     const groups={};ts.forEach(t=>{(groups[deptName(t.dept)]=groups[deptName(t.dept)]||[]).push(t)});
     const dnames=Object.keys(groups).sort((x,y)=>{const i=DEPTS.indexOf(x),j=DEPTS.indexOf(y);return(i<0?99:i)-(j<0?99:j)||x.localeCompare(y)});
     const stat=(t,d)=>t.days[d]||(t.slots.some(s=>s.date===d&&!s.taken)?'AVAILABLE':'UNAVAILABLE');
@@ -1119,7 +1189,7 @@ const VIEWS={
       <div class="row calhead"><button class="btn sm line" data-th="${t.id}" data-p="-1" aria-label="Previous month">&lt;</button><strong>${nm}</strong><button class="btn sm line" data-th="${t.id}" data-p="1" aria-label="Next month">&gt;</button></div>
       <div class="cal">${g}</div>${det}</div>`;
     };
-    const faculty=()=>ts.filter(t=>(dsel==='ALL'||deptName(t.dept)===dsel||(!ANY.includes(dsel)&&ANY.includes(deptName(t.dept))))&&t.name.toLowerCase().includes(q.trim().toLowerCase()));
+    const faculty=()=>ts.filter(t=>(dsel==='ALL'||deptName(t.dept)===dsel||t.everyProgram||(!ANY.includes(dsel)&&ANY.includes(deptName(t.dept))))&&t.name.toLowerCase().includes(q.trim().toLowerCase()));
     const openSheet=()=>{
       const names=['ALL',...TDEPTS,...dnames.filter(n=>!TDEPTS.includes(n))];
       const o=document.createElement('div');o.className='ovl';
@@ -1138,7 +1208,7 @@ const VIEWS={
       <h3 class="step">1. Select Faculty <span class="req">*</span></h3>
       <input id="fq" class="big" type="search" placeholder="Search by name..." value="${esc(q)}" autocomplete="off">
       <button type="button" class="big" id="dbtn"><span>${dsel==='ALL'?'All Departments':esc(dsel)}</span><span aria-hidden="true">&#8964;</span></button>
-      ${ts.length?`<div class="fl">${list.length?list.map(x=>`<button type="button" class="frow ${pick===x.id?'on':''}" data-pk="${x.id}"><span><strong>${esc(x.name)}</strong><span class="mute" style="display:block">${esc(deptName(x.dept))}</span></span><i class="rad"></i></button>`).join(''):'<div class="empty">No faculty match your search.</div>'}</div>`:'<div class="empty">No teachers have registered yet.</div>'}
+      ${ts.length?`<div class="fl">${list.length?list.map(x=>`<button type="button" class="frow ${pick===x.id?'on':''}" data-pk="${x.id}"><span><strong>${esc(x.name)}</strong><span class="mute" style="display:block">${esc(deptName(x.dept))}${x.everyProgram?' · open to all programs':''}</span>${x.subjects?`<span class="mute" style="display:block">Subjects: ${esc(x.subjects)}</span>`:''}</span><i class="rad"></i></button>`).join(''):'<div class="empty">No faculty match your search.</div>'}</div>`:'<div class="empty">No teachers have registered yet.</div>'}
       ${t?cal(t):''}`;
       const fq=$('#fq');
       fq.oninput=()=>{q=fq.value;draw(true)};
@@ -1153,7 +1223,29 @@ const VIEWS={
     draw();
   },
   async mine(){const a=await api('appts');$('#main').innerHTML=head('My appointments','Track your requests and cancel if plans change.')+list(a,'No appointments yet. Find a teacher to request your first consultation.');wireActs()},
-  async reqs(){const a=await api('appts');$('#main').innerHTML=head('Appointment requests','Approve, decline, reschedule or cancel student consultations.')+list(a,'No requests yet. Add availability so students can book you.');wireActs()},
+  async reqs(){
+    const a=await api('appts');
+    const closed=x=>isDone(x)||x.status==='CANCELLED'||x.status==='DECLINED';
+    const rank=x=>x.status==='PENDING'?0:closed(x)?3:x.rescheduled?1:2; // new requests first, finished ones last
+    const key=x=>x.date+x.start;
+    a.sort((p,q)=>rank(p)-rank(q)||(rank(p)===3?key(q).localeCompare(key(p)):key(p).localeCompare(key(q))));
+    const F={all:()=>true,pending:x=>x.status==='PENDING',approved:x=>x.status==='APPROVED'&&!isDone(x),resched:x=>x.rescheduled&&x.status==='APPROVED'&&!isDone(x),done:isDone,declined:x=>x.status==='DECLINED',cancel:x=>x.status==='CANCELLED'};
+    const T=[['all','All'],['pending','Pending'],['approved','Approved'],['resched','Rescheduled'],['done','Completed'],['declined','Declined'],['cancel','Cancelled']];
+    const E={all:'No requests yet. Add availability so students can book you.',pending:'No pending requests.',approved:'No approved consultations coming up.',resched:'No rescheduled consultations.',done:'No completed consultations yet.',declined:'No declined requests.',cancel:'No cancelled consultations.'};
+    const draw=()=>{
+      const shown=a.filter(F[REQF]);
+      let body;
+      if(REQF==='all'&&shown.length){ // group headings keep the full list organized
+        const G=[[0,'Pending requests'],[1,'Rescheduled'],[2,'Approved'],[3,'Completed, declined and cancelled']];
+        body=G.map(([r,l])=>{const g=shown.filter(x=>rank(x)===r);return g.length?`<h3 class="h3">${l} (${g.length})</h3>`+g.map(apptCard).join(''):''}).join('');
+      }else body=list(shown,E[REQF]);
+      $('#main').innerHTML=head('Appointment requests','Approve, decline, reschedule or cancel student consultations.')+
+        `<div class="tg one">${T.map(([k,l])=>`<button data-rf="${k}" class="${REQF===k?'on':''}">${l} (${a.filter(F[k]).length})</button>`).join('')}</div>`+body;
+      document.querySelectorAll('[data-rf]').forEach(bt=>bt.onclick=()=>{REQF=bt.dataset.rf;draw()});
+      wireActs();
+    };
+    draw();
+  },
   async all(){
     const[a,s]=await Promise.all([api('appts'),api('stats')]);
     $('#main').innerHTML=head('Consultation overview','Monitor every consultation across the campus.')+`<div class="stats"><div class="stat"><b>${s.students}</b>Students</div><div class="stat"><b>${s.teachers}</b>Teachers</div><div class="stat"><b>${s.pending}</b>Pending</div><div class="stat"><b>${s.approved}</b>Approved</div></div>`+list(a,'No consultations have been booked yet.');wireActs();
@@ -1174,16 +1266,16 @@ const VIEWS={
     const wk=Date.now()-7*864e5;
     const isNew=x=>x.approvedAt&&new Date(x.approvedAt.replace(' ','T')).getTime()>=wk;
     const nS=all.filter(x=>x.role==='student').length;
-    let flt='all';
-    $('#main').innerHTML=head('Members','Everyone with an approved account. Remove students who are no longer enrolled and teachers who are no longer employed.')+
+    let flt='student';
+    $('#main').innerHTML=head('Manage accounts','See newly approved students and teachers, and remove anyone who is no longer enrolled or employed.')+
       `<div class="stats"><div class="stat"><b>${all.length}</b>Total members</div><div class="stat"><b>${nS}</b>Students</div><div class="stat"><b>${all.length-nS}</b>Teachers</div><div class="stat"><b>${all.filter(isNew).length}</b>New this week</div></div>`+
-      `<div class="mtools"><input id="mq" type="search" placeholder="Search name, email or student ID" aria-label="Search members"><div class="seg">${[['all','All'],['student','Students'],['teacher','Teachers']].map(([k,l])=>`<button type="button" data-f="${k}" class="${k===flt?'on':''}">${l}</button>`).join('')}</div></div><div id="mlist"></div>`;
+      `<div class="mtools"><input id="mq" type="search" placeholder="Search name, email or ID" aria-label="Search members"><div class="seg">${[['student','Students'],['teacher','Teachers']].map(([k,l])=>`<button type="button" data-f="${k}" class="${k===flt?'on':''}">${l}</button>`).join('')}</div></div><div id="mlist"></div>`;
     const card=x=>`<div class="card row"><div><strong>${esc(x.name)}</strong> <span class="mute">${x.role==='student'?'Student':'Teacher'}</span>${isNew(x)?' <span class="newtag">New</span>':''}<div class="mute">${esc(x.email)} / ${esc(x.dept)}</div>${x.studentId?`<div class="sidline">Student ID <b>${esc(x.studentId)}</b></div>`:''}${x.approvedAt?`<div class="mute">Approved ${esc(x.approvedAt)}</div>`:''}</div><div class="acts"><button class="btn sm bad" data-rm="${x.id}">Remove</button></div></div>`;
     const draw=()=>{
       const q=$('#mq').value.trim().toLowerCase();
-      const l=all.filter(x=>(flt==='all'||x.role===flt)&&(!q||[x.name,x.email,x.studentId,x.dept].join(' ').toLowerCase().includes(q)));
-      const fresh=l.filter(isNew),rest=l.filter(x=>!isNew(x));
-      $('#mlist').innerHTML=l.length?(fresh.length?`<h3 class="h3">Recently approved (${fresh.length})</h3>`+fresh.map(card).join(''):'')+(rest.length?`<h3 class="h3">${fresh.length?'Other members':'All members'} (${rest.length})</h3>`+rest.map(card).join(''):''):'<div class="empty">No members match.</div>';
+      const l=all.filter(x=>x.role===flt&&(!q||[x.name,x.email,x.studentId,x.dept].join(' ').toLowerCase().includes(q)));
+      const fresh=l.filter(isNew),rest=l.filter(x=>!isNew(x)),who=flt==='student'?'students':'teachers';
+      $('#mlist').innerHTML=l.length?(fresh.length?`<h3 class="h3">Recently approved ${who} (${fresh.length})</h3>`+fresh.map(card).join(''):'')+(rest.length?`<h3 class="h3">${fresh.length?'Other':'All'} ${who} (${rest.length})</h3>`+rest.map(card).join(''):''):`<div class="empty">No ${who} found.</div>`;
       document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>run(async()=>{
         const x=all.find(y=>y.id===Number(b.dataset.rm));
         if(!confirm(`Remove ${x.name}?\n\nThey will no longer be able to log in, and their consultations will be cancelled and deleted. This cannot be undone.`))return;
@@ -1218,7 +1310,9 @@ const VIEWS={
       <div class="thead"><div><strong>Consultation times</strong><div class="mute">Set the start and end time students can book.</div></div></div>
       ${s==='UNAVAILABLE'&&manual?'<p class="mute">Students cannot book this day while it is marked unavailable.</p>':''}
       ${day.length?`<div class="tsum">${day.map(x=>x.taken?`<span>${range(x)} · booked</span>`:`<span>${range(x)}<button type="button" data-d="${x.id}" aria-label="Remove ${range(x)}">&times;</button></span>`).join('')}</div>`:''}
-      <form class="tcustom" id="sf"><div class="tfields"><label>From<input id="a" type="time" required></label><label>To<input id="b" type="time" required></label><button class="btn">Add time</button></div></form>
+      <form class="tcustom" id="sf"><div class="tfields"><label>From<input id="a" type="time" value="${c.sel===today?hm(soon()):''}" required></label><label>To<input id="b" type="time" value="${c.sel===today?hm(new Date(soon().getTime()+15*60000)):''}" required></label><button class="btn">Add time</button></div>
+      <div class="mute" style="margin:10px 0 6px">Only free for a short while? Pick a length:</div>
+      <div class="chips">${[10,15,20,30,45,60].map(n=>`<button type="button" class="chip" data-len="${n}">${n<60?n+' min':'1 hr'}</button>`).join('')}${c.sel===today?'<button type="button" class="chip" id="snow">Start now</button>':''}</div></form>
       </div>`;
     }
     $('#main').innerHTML=`<div class="card avail"><strong>${esc(me.name)}</strong><div class="mute">${esc(me.dept)}</div>
@@ -1230,6 +1324,11 @@ const VIEWS={
     document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{c.sel=b.dataset.k;run(shell)});
     document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>run(async()=>{await api('setday',{date:c.sel,to:'',status:b.classList.contains('on')?'AUTO':b.dataset.st});await redo('Day status saved.')}));
     document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>run(async()=>{await api('delslot',{id:b.dataset.d});await redo('Time removed.')}));
+    document.querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>{ // set "To" = "From" + chosen length
+      const a=$('#a');if(!a.value){a.value=c.sel===today?hm(soon()):'09:00'}
+      const [H,M]=a.value.split(':').map(Number),t=new Date(2000,0,1,H,M+ +b.dataset.len);
+      $('#b').value=hm(t);if(t.getDate()!==1)toast('That would run past midnight. Pick an earlier start.')});
+    const sn=$('#snow');if(sn)sn.onclick=()=>{const a=$('#a'),b=$('#b'),len=a.value&&b.value?(Date.parse('2000-01-01T'+b.value)-Date.parse('2000-01-01T'+a.value))/60000:15,s=soon();a.value=hm(s);if(len>0)b.value=hm(new Date(s.getTime()+len*60000))};
     const f=$('#sf');if(f)f.onsubmit=e=>{e.preventDefault();run(async()=>{await api('addslot',{date:c.sel,start:$('#a').value,end:$('#b').value});await redo('Time added.')})};
 
   },
@@ -1245,12 +1344,27 @@ const VIEWS={
     };
     draw();
   },
+  async students(){
+    const ss=(await api('members')).filter(x=>x.role==='student').sort((x,y)=>x.name.localeCompare(y.name));
+    const progs=new Set(ss.map(x=>deptName(x.dept)));
+    $('#main').innerHTML=head('Students','Students with an approved account in the system.')+
+      `<div class="stats"><div class="stat"><b>${ss.length}</b>Total students</div><div class="stat"><b>${progs.size}</b>Programs</div></div>`+
+      (ss.length?`<div class="mtools"><input id="sq" type="search" placeholder="Search name, email or student ID" aria-label="Search students"></div><div id="slist"></div>`:'<div class="empty">No approved students yet.</div>');
+    if(!ss.length)return;
+    const draw=()=>{
+      const q=$('#sq').value.trim().toLowerCase();
+      const l=ss.filter(x=>!q||[x.name,x.email,x.studentId,x.dept].join(' ').toLowerCase().includes(q));
+      const by={};l.forEach(x=>{const d=deptName(x.dept);(by[d]=by[d]||[]).push(x)});
+      $('#slist').innerHTML=l.length?Object.keys(by).sort().map(d=>`<h3 class="h3">${esc(d)} (${by[d].length})</h3>`+by[d].map(x=>`<div class="card"><strong>${esc(x.name)}</strong><div class="mute">${esc(x.email)}</div>${x.studentId?`<div class="sidline">Student ID <b>${esc(x.studentId)}</b></div>`:''}</div>`).join('')).join(''):'<div class="empty">No students found.</div>';
+    };
+    $('#sq').oninput=draw;draw();
+  },
   async faculty(){
     const ts=(await api('teachers')).sort((x,y)=>x.name.localeCompare(y.name));
     const by={};ts.forEach(x=>{const d=deptName(x.dept);(by[d]=by[d]||[]).push(x)});
     $('#main').innerHTML=head('Teachers','Teachers with an approved account in the system.')+
       `<div class="stats"><div class="stat"><b>${ts.length}</b>Total teachers</div><div class="stat"><b>${Object.keys(by).length}</b>Departments</div></div>`+
-      (ts.length?Object.keys(by).sort().map(d=>`<h3 class="h3">${esc(d)} (${by[d].length})</h3>`+by[d].map(x=>`<div class="card"><strong>${esc(x.name)}</strong><div class="mute">${esc(x.email)}</div></div>`).join('')).join(''):'<div class="empty">No approved teachers yet.</div>');
+      (ts.length?Object.keys(by).sort().map(d=>`<h3 class="h3">${esc(d)} (${by[d].length})</h3>`+by[d].map(x=>`<div class="card"><strong>${esc(x.name)}</strong><div class="mute">${esc(x.email)}</div>${x.subjects?`<div class="mute">Subjects: ${esc(x.subjects)}</div>`:''}${x.everyProgram?'<div class="mute">Open to students of all programs</div>':''}</div>`).join('')).join(''):'<div class="empty">No approved teachers yet.</div>');
   },
   async notes(){
     const n=await api('notes');
