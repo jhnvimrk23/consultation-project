@@ -934,7 +934,7 @@ function authView(mode='login'){
   <label for="pw">Password</label><div class="pwbox"><input id="pw" type="password" autocomplete="new-password" required minlength="${reg?6:1}">${EYEBTN}</div>
   ${reg?'':'<button type="button" class="forgot" id="forgot">Forgot password?</button>'}
   <button class="btn full">${reg?'Create account':'Log in'}</button></form>
-  ${reg?'':`<div class="l-demo"><p>Try a demo account:</p><div>
+  ${reg?'':`<div class="l-demo"><p>(For Thesis Demo Only):</p><div>
   <button type="button" data-demo="student@sti.edu|student123">Student<small>student@sti.edu</small></button>
   <button type="button" data-demo="teacher@sti.edu|teacher123">Teacher<small>teacher@sti.edu</small></button>
   <button type="button" data-demo="admin@sti.edu|admin123">Admin<small>admin@sti.edu</small></button></div></div>`}</section></div>`.replace('LOGO',LOGO);
